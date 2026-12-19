@@ -255,7 +255,7 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
      <li><b>LOCATE</b><span>Find the cover and the engine with no fixed tabletop pose; the engine may move between trials.</span></li>
      <li><b>PLACE</b><span>Seat the cover within 3 mm of its target.</span></li>
      <li><b>CALIBRATE</b><span>Camera-to-world calibration below 2 mm RMS.</span></li>
-     <li><b>SAFE</b><span>Respect the overhead frame, the other arm and operator confirmation after any interruption.</span></li>
+     <li><b>SAFE</b><span>The arms must not collide with the overhead frame or with each other. To enforce this, we review the generated trajectories in RViz, and the actual motion starts only after the operator has confirmed it.</span></li>
     </ul>
    </div>
    <div class="arch" aria-label="System architecture">
@@ -273,10 +273,9 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
    </div>
   </div>
   <h3 style="margin:72px 0 24px">Choices and trade-offs</h3>
-  <div class="grid g3">
-   <div class="card"><div class="n">TWO SCALES</div><h3>Overview, then wrist</h3><p class="muted">The overhead camera sees both parts at once; a wrist camera then resolves the thin cover up close. Moving closer costs time and needs accurate transforms, but avoids relying on a small overhead image for finger contacts.</p></div>
-   <div class="card"><div class="n">LEARNED + GEOMETRIC</div><h3>SAM3, then geometry</h3><p class="muted">A text prompt lets SAM3 isolate the part without a custom training set. Geometry then decides the contacts and motion, so every grasp can be inspected. Missing depth and lighting changes can still affect the boundary.</p></div>
-   <div class="card"><div class="n">FIXED HEIGHT</div><h3>19 mm TCP on a known table</h3><p class="muted">Depth-based grasp heights varied from 10 to 22 mm, and at 10 mm the gripper hit the engine. A fixed TCP height is stable, but a new table height or part thickness needs a new clearance check.</p></div>
+  <div class="grid g2">
+   <div class="card"><div class="n">TWO SCALES</div><h3>Overview, then wrist</h3><p class="muted">The overhead camera sees both parts at once and determines their approximate location. The wrist cameras on the arms then move closer to the engine and the part to observe them up close. Moving closer costs time, but avoids relying on a small overhead image for precise finger contacts.</p></div>
+   <div class="card"><div class="n">LEARNED + GEOMETRIC</div><h3>SAM3, then geometry</h3><p class="muted">A text prompt lets SAM3 isolate the part without a custom training set. Based on the part's geometry, grasp candidates are generated and then filtered using contact and motion metrics. However, missing depth and lighting changes sometimes interfere with object detection and grasping.</p></div>
   </div>
  </div>
 </section>
@@ -286,14 +285,14 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
  <div class="wrap">
   <div class="head"><div><div class="mono kicker">03 / Implementation</div><h2>How the cell works</h2></div><p class="lead">Follow the measurements from the camera streams to the final placement check. Click any figure to enlarge it.</p></div>
   <div class="grid g2" style="margin-bottom:56px">
-   <div class="card"><div class="n">HARDWARE</div><p class="muted" style="margin:0">Two Standard Bots RO1 six-axis arms share a table inside an aluminium frame. Each wrist carries a ZED X Mini stereo camera and a third ZED X Mini looks down from the frame. Arm B carries a Robotiq 2F-85 gripper. An NVIDIA Jetson Thor runs everything. The cell uses existing industrial hardware, so no student CAD was needed; the URDF describes the assembly.</p></div>
+   <div class="card"><div class="n">HARDWARE</div><p class="muted" style="margin:0">Two Standard Bots RO1 six-axis arms share a table inside an aluminium frame. Each wrist carries a ZED X Mini stereo camera and a third ZED X Mini looks down from the frame. Arm B carries a Robotiq 2F-85 gripper. An NVIDIA Jetson Thor runs everything. The cell uses existing industrial hardware; the URDF describes the assembly.</p></div>
    <div class="card"><div class="n">SOFTWARE</div><p class="muted" style="margin:0"><code>cameras.launch.py</code> starts three 30 Hz streams, <code>model.launch.py</code> loads the cell URDF, <code>publish_calib.launch.py</code> publishes the calibrated frames. <code>calibration/</code> holds hand–eye, overview and seat tools, <code>perception/</code> SAM3 and grasping, <code>tasks/</code> the pick, place and handover sequences.</p></div>
   </div>
-  <div class="pipe"><span class="on">HOME</span><span>Locate</span><span>Match seat</span><span>Grasp</span><span>Place</span><span>Measure</span><span class="on">HOME</span></div>
+  <div class="pipe"><span class="on">HOME</span><span>Locate</span><span>Isolate</span><span>Grasp</span><span>Lift</span><span>Match seat</span><span>Carry</span><span>Place</span><span>Measure</span><span class="on">HOME</span></div>
 
   <div class="step s01">
-   <div><div class="tag">STEP 01</div><h3>Register the cameras</h3>
-    <p class="muted">Joints and fixed mounts in the URDF relate each wrist camera to its robot base; ROS 2 TF combines them with live joint positions. Hand–eye calibration compares robot motion with board motion across 30 views per wrist. For the overview camera we observed the same AprilGrid from above and from arm B's wrist at 11 positions and fitted one rigid transform: <b>1.55 mm RMS</b>.</p>
+   <div><div class="tag">STEP 01</div><h3>Calibrate the cameras</h3>
+    <p class="muted">Joints and fixed mounts in the URDF relate each wrist camera to its robot base; ROS 2 TF combines them with live joint positions. Hand–eye calibration compares robot motion with board motion across 30 views per wrist. For the overview camera we observed the same AprilGrid from above and from arm B's wrist at 11 positions and fitted one rigid transform. This resulted in only <b>1.55 mm RMS</b> error.</p>
     <p class="muted">Two findings mattered: the grid's black square is 94 mm, not 93 mm (that 1% alone shifted results by 5–9 mm), and arm B's CAD mount was 1.1° off (spread 1.76 → 0.95 mm after the fix). We replaced unstable 3D-printed mounts and cross-calibrated the wrists to under 1 mm RMS.</p></div>
    <div class="figrows">
     <figure class="figrow"><img class="zoom" src="media/img/calib_live_view.webp" alt="Live view of three cameras detecting the calibration board, next to the calibration script" loading="lazy"><figcaption><b>Recording calibration samples.</b> All three cameras detect the AprilGrid at once; blurry or partial views are rejected automatically before they enter the fit.</figcaption></figure>
@@ -302,9 +301,9 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
   </div>
 
   <div class="step">
-   <div><div class="tag">STEP 02</div><h3>Locate both objects, match the seat</h3>
-    <p class="muted">One command sends both arms HOME. The overview point cloud gives coarse positions for the engine and the cover. Arm A then moves over the engine and matches the saved cover outline to the seat edges with a chamfer distance (about <b>0.69 mm</b>); all four mounting holes must line up, which rejects wrong rotations. Meanwhile arm B moves over the loose cover.</p></div>
-   <div class="grid g3"><figure><img class="zoom" src="media/img/overview_engine_scan.webp" alt="Overview camera finds the engine" loading="lazy"><figcaption>Overview scan finds the engine.</figcaption></figure><figure><img class="zoom" src="media/img/cover_template.webp" alt="Saved cover outline with four holes" loading="lazy"><figcaption>Saved outline, four numbered holes.</figcaption></figure><figure><img class="zoom" src="media/img/seat_match.webp" alt="Cover outline matched onto the seat" loading="lazy"><figcaption>Match on a rotated engine.</figcaption></figure></div>
+   <div><div class="tag">STEP 02</div><h3>Locate both objects</h3>
+    <p class="muted">The overview point cloud gives coarse positions for the engine and the cover. Each pixel is cast onto the fitted table plane instead of trusting depth, which reads the table about 8 cm low. The cover is the silver patch on the black table; the engine is its top layer, even when it touches other objects. These rough positions only aim the wrist cameras: arm B moves over the loose cover and arm A over the engine.</p></div>
+   <figure><img class="zoom" src="media/img/overview_engine_scan.webp" alt="Overview camera finds the engine" loading="lazy"><figcaption>Overview scan finds the engine.</figcaption></figure>
   </div>
 
   <div class="step">
@@ -327,13 +326,19 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
     <p class="muted"><code>grasp_pose_transformer.py</code> converts the chosen grasp into arm B's base frame and generates approach, grasp and lift poses.</p>
     <p class="muted"><b style="color:var(--ink)">Inverse kinematics.</b> The six joints are modelled from the cell URDF. PyKDL solves IK with Newton–Raphson using the Jacobian pseudoinverse: θ<sub>k+1</sub> = θ<sub>k</sub> + J(θ<sub>k</sub>)<sup>†</sup>e<sub>k</sub>, repeated until the position and orientation error e is small.</p>
     <p class="muted"><b style="color:var(--ink)">Trajectories.</b> The move to pre-grasp is interpolated in joint space; the grasp and lift follow straight Cartesian paths, with linear interpolation for position and SLERP for orientation. IK is solved along each Cartesian path, and the joint waypoints are joined with cubic splines θ(t) = a₀ + a₁t + a₂t² + a₃t³, time-scaled to stay within velocity and acceleration limits. The arms only accept joint targets, so every move goes through this step.</p>
-    <p class="muted">The carry to the engine is planned separately (Step 06).</p></div>
+    <p class="muted">The carry to the engine is planned separately (Step 07).</p></div>
    <div class="grid g2"><figure><img class="zoom" src="media/img/grasp_pose_rviz.webp" alt="Grasp pose in RViz" loading="lazy"><figcaption>Grasp pose on the reconstructed part.</figcaption></figure><figure><img class="zoom" src="media/img/ik_jacobian_path.webp" alt="IK path in RViz" loading="lazy"><figcaption>Jacobian-based IK path checked in RViz.</figcaption></figure>
     <figure class="vid" style="grid-column:1/-1"><video controls playsinline preload="none" poster="media/video/cw_rviz_grasp_trajectory.jpg"><source src="media/video/cw_rviz_grasp_trajectory.mp4" type="video/mp4"></video><span class="vtag">RVIZ · GRASP TRAJECTORY (UNEDITED)</span><figcaption>Approach, grasp and lift trajectory generated from the detected cover position.</figcaption></figure></div>
   </div>
 
   <div class="step">
-   <div><div class="tag">STEP 06</div><h3>Plan a collision-free transit</h3>
+   <div><div class="tag">STEP 06</div><h3>Match the seat</h3>
+    <p class="muted">While arm B handles the cover, arm A looks down at the engine from close range. A cover outline saved once ahead of time is matched to the seat edges with a chamfer distance (about <b>0.69 mm</b>); all four mounting holes must line up, which rejects wrong rotations. A fingertip check on the holes gave a constant 3.0 mm offset, which pointed to calibration rather than matching. Because the seat is measured each time, the engine can sit anywhere on the table, with no taught position.</p></div>
+   <div class="grid g2"><figure><img class="zoom" src="media/img/cover_template.webp" alt="Saved cover outline with four holes" loading="lazy"><figcaption>Saved outline, four numbered holes.</figcaption></figure><figure><img class="zoom" src="media/img/seat_match.webp" alt="Cover outline matched onto the seat" loading="lazy"><figcaption>Match on a rotated engine.</figcaption></figure></div>
+  </div>
+
+  <div class="step">
+   <div><div class="tag">STEP 07</div><h3>Plan a collision-free transit</h3>
     <p class="muted">For the move from the lifted pose to the pre-place pose above the engine, we built a joint-space RRT-Connect planner for arm B (<code>planning_rrt/</code>). It reuses the cell's kinematics, sphere collision model and speed limits rather than copying them, and every plan is re-checked by an independent <code>check_trajectory</code> that shares no code with the planner.</p>
     <p class="muted">The sphere model overshot the real links by 6+ cm, so arm B's upper arm was always flagged against its base and the Vention stand; those pairs are now measured on the real mesh, with the 20 mm margin kept. Caching mesh distances cut a plan from ~166 s to ~8 s. The goal IK search went from 41 seeds, which failed at random, to ~400 over the whole joint range. The obstacle model covers the table, both wrist cameras, the held cover and the overview mount, and <code>obstacles_from_scan.py</code> finds a foam block in the 3-camera snapshot.</p>
     <p class="muted"><code>execute.py</code> only runs plans that pass: it checks the plan hash, refuses simulation plans and plans older than 30 min, all before connecting to the robot. <b class="err">Not yet run on the robot</b> — real plans from live arm B poses were previewed in RViz, but the executed transit was not done before the deadline.</p>
@@ -348,7 +353,7 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
   </div>
 
   <div class="step">
-   <div><div class="tag">STEP 07</div><h3>Place, inspect, return</h3>
+   <div><div class="tag">STEP 08</div><h3>Place, inspect, return</h3>
     <p class="muted">The planner composes world → seat → cover → TCP to find the tool pose that puts the held cover on the seat. Arm B approaches from above and descends vertically, releases, and a camera measures the offset (<code>check_place</code>); a TF fallback keeps a lookup failure from being reported as a missing cover. Both arms return HOME.</p></div>
    <div class="grid g2"><figure><img class="zoom" src="media/img/cover_placed_on_engine.webp" alt="Gripper placing the cover on the engine" loading="lazy"><figcaption><b class="err">Placement error.</b> Arm B lowering the cover: the cover is offset and tilted relative to the seat and overhangs the rim on one side. Runs like this missed by 4.6–8.4 mm, above the &lt; 3 mm target.</figcaption></figure><figure><img class="zoom" src="media/img/cover_seated_success.webp" alt="Cover seated flush on the engine, gripper still holding it" loading="lazy"><figcaption><b style="color:#4ade80">Seated flush.</b> A successful run: the cover sits level on the engine seat with no visible gap before the jaws open.</figcaption></figure></div>
   </div>
