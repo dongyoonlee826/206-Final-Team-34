@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find it. Pick it. Seat it. | Team 34 · Foundry Robotics × UC Berkeley</title>
+<meta name="description" content="EECS C106A / ME 206A Fall 2026 final project: a two-arm cell at Foundry Robotics that locates a loose ignition cover and a movable engine, picks the cover up and seats it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0f10;--bg2:#161618;--line:#2a2a2c;--ink:#ededed;--mute:#a9a9ad;--org:#FF7A2F;--gold:#FDB515;--blue:#003262}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--org)}a:hover{color:#ffa26b}
+img,video{max-width:100%;display:block}
+.wrap{max-width:1280px;margin:0 auto;padding:0 40px}
+.mono{font-family:"IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+.kicker{color:var(--org)}
+h1,h2,h3{font-family:Archivo,sans-serif;margin:0}
+h2{font-weight:800;font-size:clamp(40px,5vw,64px);line-height:.98;text-transform:uppercase;letter-spacing:-.01em}
+h3{font-weight:700;font-size:22px;line-height:1.25}
+p{margin:0 0 16px}
+.muted{color:var(--mute)}
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .25s,border-color .25s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(15,15,16,.92);backdrop-filter:blur(8px);border-color:var(--line)}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+.brand{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.14em;color:var(--ink);text-decoration:none}
+.brand b{color:var(--org)}.brand i{color:var(--gold);font-style:normal}.brand span{color:#666}
+.links{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px}
+.links a{color:var(--ink);text-decoration:none;opacity:.85}.links a:hover,.links a.on{color:var(--org);opacity:1}
+/* hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden}
+.hero video,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.3) brightness(.55)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,15,16,.15) 0%,rgba(15,15,16,.96) 92%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:72px;padding-top:140px;width:100%}
+.hero h1{font-weight:800;font-size:clamp(64px,10vw,132px);line-height:.9;letter-spacing:-.02em;text-transform:uppercase;margin:18px 0 28px}
+.hero h1 em{color:var(--org);font-style:normal}
+.hero .row{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end;justify-content:space-between}
+.hero p{max-width:600px;font-size:19px;color:#cfcfd2;margin:0}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--org);color:#0f0f10;font-weight:600;padding:16px 26px;text-decoration:none;font-size:16px;border:0;cursor:pointer}
+.btn:hover{background:#ff9254;color:#0f0f10}
+.btn.ghost{background:transparent;border:1px solid var(--org);color:var(--org)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:30px 24px}.stat+.stat{border-left:1px solid var(--line)}
+.stat b{display:block;font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(34px,4vw,52px);line-height:1}
+.stat b small{font-size:.42em;color:var(--org)}
+.stat span{display:block;margin-top:8px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;color:#9a9a9e;text-transform:uppercase}
+/* sections */
+section.s{padding:112px 0;border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:48px}
+.head .lead{max-width:560px;color:var(--mute);margin:0}
+.grid{display:grid;gap:24px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
+.card{background:var(--bg2);border:1px solid var(--line);padding:28px}
+.card h3{margin-bottom:10px}
+.card .n{font-family:"IBM Plex Mono",monospace;color:var(--org);font-size:13px;letter-spacing:.08em;margin-bottom:10px}
+figure{margin:0}
+figure img,figure video{width:100%;height:auto;background:#000}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;line-height:1.5}
+.zoom{cursor:zoom-in}
+.crit{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.crit li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.crit li b{font-family:"IBM Plex Mono",monospace;color:var(--gold);font-weight:500;font-size:14px}
+/* architecture */
+.arch{display:grid;gap:14px;font-family:"IBM Plex Mono",monospace;font-size:14px}
+.arch .box{border:1px solid var(--line);background:var(--bg2);padding:16px 18px}
+.arch .box b{display:block;font-family:Archivo,sans-serif;font-size:17px;color:var(--ink);letter-spacing:0;margin-bottom:4px}
+.arch .box span{color:var(--mute)}
+.arch .hot{border-color:var(--org)}
+.arch .box .hw,.arch .box .rl{display:block;font-size:13px;line-height:1.5;margin-top:4px}
+.arch .box .hw{color:#c8c8cb}.arch .box .rl{color:var(--mute)}
+.arch .down{text-align:center;color:var(--org)}
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 40px;font-family:"IBM Plex Mono",monospace;font-size:13px}
+.pipe span{border:1px solid var(--line);padding:8px 14px}.pipe span.on{border-color:var(--org);color:var(--org)}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;padding:48px 0;border-top:1px solid var(--line);align-items:start}
+.step .tag{font-family:"IBM Plex Mono",monospace;color:var(--org);font-size:13px;letter-spacing:.08em;margin-bottom:12px}
+.step h3{font-size:30px;font-weight:800;text-transform:uppercase;margin-bottom:16px}
+code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:#1d1d20;padding:1px 6px;color:#ffc59f}
+/* video */
+.vid{position:relative;background:#000}
+.vid video{width:100%;height:auto}
+.vtag{position:absolute;left:12px;top:12px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;background:rgba(15,15,16,.8);padding:4px 8px;color:var(--org);pointer-events:none}
+.tall video{aspect-ratio:9/16;object-fit:cover}
+.wide video{aspect-ratio:16/9;object-fit:cover}
+/* error chart */
+.bars{display:grid;gap:14px;font-family:"IBM Plex Mono",monospace;font-size:14px}
+.bar{display:grid;grid-template-columns:190px 1fr 80px;gap:14px;align-items:center}
+.track{position:relative;height:16px;background:#232326}
+.fill{position:absolute;top:0;height:16px}
+.target{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--gold)}
+.axis{display:grid;grid-template-columns:190px 1fr 80px;gap:14px;color:#77777b;font-size:12px}
+.axis div{display:flex;justify-content:space-between}
+/* orange band */
+.band{background:var(--org);color:#0f0f10;padding:104px 0}
+.band a{color:#0f0f10}
+.band .mono{color:#0f0f10}
+.band p{color:#2a1608}
+/* team */
+.member{border-top:3px solid var(--org);padding-top:20px}
+.member .role{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--org);letter-spacing:.08em;text-transform:uppercase;margin:6px 0 12px}
+.member p{font-size:15px;color:#c8c8cb}
+.res a{display:block;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.res a:hover{color:var(--org)}
+.res a span{color:var(--mute);font-size:14px}
+footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color:#77777b;letter-spacing:.08em}
+
+/* blueprint hero */
+.hero.bp{min-height:100vh;flex-direction:column;justify-content:flex-end;background:#17256b;background-image:linear-gradient(rgba(159,180,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(159,180,255,.08) 1px,transparent 1px);background-size:32px 32px;align-items:stretch}
+.hero.bp::after{display:none}
+.bpgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center;padding-top:120px!important;padding-bottom:24px!important;flex:1}
+.bpk{color:#fff;display:flex;align-items:center;gap:10px}.bpk i{width:10px;height:10px;background:#F2B93B;display:inline-block}
+.hero.bp h1{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:800;font-size:clamp(64px,7.2vw,112px);line-height:.9;color:#fff;margin:22px 0 26px}
+.hero.bp h1 em{color:#F2B93B}
+.hero.bp p{color:#e6eaff;font-size:20px;max-width:480px;margin:0 0 36px}
+.play{display:inline-flex;align-items:center;gap:18px;color:#fff;text-decoration:none}
+.play span{width:76px;height:76px;border-radius:50%;background:#F2B93B;color:#17256b;display:flex;align-items:center;justify-content:center;font-size:24px}
+.play b{font-size:18px}.play small{font-family:"IBM Plex Mono",monospace;color:#c9d4ff;font-size:14px}
+.play:hover span{background:#ffd27a}
+.bpr{margin:0}.schem{width:100%;height:auto}
+.bpr figcaption{color:#c9d4ff;text-align:center;margin-top:4px}
+.bpbar{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;border-top:1px solid rgba(201,212,255,.35);padding-top:22px!important;padding-bottom:22px!important;color:#fff;position:relative;z-index:1}
+.btn.gold{background:#F2B93B;color:#17256b}.btn.gold:hover{background:#ffd27a}
+.nav:not(.solid) .links a{color:#fff}
+@media (max-width:900px){.bpgrid{grid-template-columns:minmax(0,1fr)}.hero.bp h1{font-size:clamp(44px,13.5vw,72px)}}
+
+.hero.bp,.nav.solid{background-color:#1a2771}
+.hero.bp{background-image:linear-gradient(rgba(140,160,240,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(140,160,240,.07) 1px,transparent 1px)}
+.navrow{border-bottom:1px solid rgba(201,212,255,.35)}
+.nav.solid .navrow{border-bottom-color:transparent}
+.nav.solid{backdrop-filter:none}
+.brand img{height:42px;width:auto;display:block}
+.navr{display:flex;align-items:center;gap:28px}
+.links a{font-weight:600;font-size:16px}
+.rep{background:transparent;border:1px solid rgba(201,212,255,.6);color:#fff;font:600 16px Inter,sans-serif;padding:16px 24px;display:flex;gap:22px;align-items:center;cursor:pointer;min-height:52px}
+.rep:hover,.rep[aria-expanded=true]{border-color:#F2B93B;color:#F2B93B}
+.menu{background:#1a2771;border-top:1px solid rgba(201,212,255,.25)}
+.menu .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;padding-top:16px;padding-bottom:18px}
+.menu a{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-size:14px;letter-spacing:.06em}
+.menu a:hover{color:#F2B93B}
+.bpr img{width:100%;height:auto;display:block}
+.hero.bp h1{text-transform:uppercase}
+.rbtn{background:#F2B93B;color:#1a2771;text-decoration:none;padding:18px 22px;font-size:14px}
+.rbtn:hover{background:#ffd27a;color:#1a2771}
+@media (max-width:900px){.links{display:none}.brand img{height:30px}.rep{padding:12px 16px}}
+
+.bpr{position:relative}
+.bpr .anim{position:absolute;inset:0;overflow:hidden}
+.bpr .anim img{position:absolute;inset:0;width:100%;height:100%;background:transparent}
+.bpr .still{background:transparent}
+.bpr .still{visibility:hidden}
+.bpr .cov{animation:seat 7s cubic-bezier(.55,0,.35,1) .6s infinite}
+@keyframes seat{0%,12%{transform:translateY(0)}42%{transform:translateY(27.3%)}44%{transform:translateY(26.6%)}46%,72%{transform:translateY(27.3%)}94%,100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.bpr .anim{display:none}.bpr .still{visibility:visible}}
+.err{color:#ff6b5a;font-weight:700}
+.s01{grid-template-columns:minmax(0,1fr)}
+.s01>div:first-child{max-width:860px}
+.figrows{display:grid;gap:28px}
+.figrow{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:28px;align-items:center}
+.figrow figcaption{margin:0;font-size:15px}
+.figrow figcaption b{color:var(--ink)}
+@media (max-width:900px){.figrow{grid-template-columns:minmax(0,1fr)}}
+.tall video,.wide video{object-fit:contain;background:#000}
+.cwg .vid video{aspect-ratio:9/16;object-fit:contain;background:#000}
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:32px;cursor:zoom-out}
+.lb.open{display:flex}.lb img{max-height:90vh;width:auto}
+@media (max-width:900px){
+ .wrap{padding:0 22px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+ .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .split,.step,.g2{grid-template-columns:minmax(0,1fr)}
+ .bar,.axis{grid-template-columns:110px 1fr 64px}
+ .links{display:none}
+ section.s{padding:80px 0}
+}
+@media (max-width:560px){.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+ <div class="wrap navrow">
+  <a class="brand" href="#top"><img src="media/img/logos_foundry_berkeley.png" alt="Foundry Robotics × UC Berkeley" width="316" height="50"></a>
+  <div class="navr">
+   <div class="links"><a href="#results">Results</a><a href="#team">Team</a><a href="#reel">Media</a></div>
+   <button class="rep" id="rep" aria-expanded="false" aria-controls="menu">Report <span aria-hidden="true">☰</span></button>
+  </div>
+ </div>
+ <div class="menu" id="menu" hidden>
+  <div class="wrap"><a href="#intro">01 Introduction</a><a href="#design">02 Design</a><a href="#implementation">03 Implementation</a><a href="#results">04 Results</a><a href="#conclusion">05 Conclusion</a><a href="#team">06 Team</a><a href="#resources">07 Resources</a></div>
+ </div>
+</nav>
+
+<header class="hero bp" id="top">
+ <div class="wrap bpgrid">
+  <div class="bpl">
+   <div class="mono bpk"><i></i>C106A / C206A &nbsp;&nbsp;·&nbsp;&nbsp; Team 34</div>
+   <h1>Find it.<br>Pick it.<br>Seat it<em>.</em></h1>
+   <p>Arm A measures the engine seat. Arm B picks up the loose cover, sets it down and checks the fit — on an engine that moves between trials.</p>
+   <a class="play" href="#reel"><span>▶</span><b>Watch the film</b><small>01:07</small></a>
+  </div>
+  <figure class="bpr"><div class="anim"><img class="base" src="media/img/hero_base.png" alt="" width="960" height="880" aria-hidden="true"><img class="cov" src="media/img/hero_cover.png" alt="" width="960" height="880" aria-hidden="true"></div><img class="still" src="media/img/hero_schematic.png" alt="Exploded schematic: the D-shaped ignition cover (arm B) above its seat on the engine (arm A), nominal cover 98 × 74 × 14 mm" width="960" height="880"></figure>
+ </div>
+ <div class="wrap bpbar">
+  <div class="mono">Emeryville, CA &nbsp;&nbsp;·&nbsp;&nbsp; Fall 2026</div>
+  <div class="mono">Placement target &nbsp;&nbsp; &lt; 3 mm</div>
+  <a class="mono rbtn" href="#intro">Read the report &nbsp;↓</a>
+ </div>
+</header>
+
+<div class="wrap">
+ <div class="stats">
+  <div class="stat"><b>1.55<small> mm</small></b><span>Overview calibration RMS</span></div>
+  <div class="stat"><b>0.69<small> mm</small></b><span>Seat outline match</span></div>
+  <div class="stat"><b>2.2<small> mm</small></b><span>Placement at Showcase</span></div>
+  <div class="stat"><b>1<small> command</small></b><span>HOME → locate → pick → place → check</span></div>
+ </div>
+</div>
+
+<!-- 01 INTRODUCTION -->
+<section class="s" id="intro">
+ <div class="wrap">
+  <div class="head"><div><div class="mono kicker">01 / Introduction</div><h2>From a loose part<br>to a fitted seat</h2></div></div>
+  <div class="split">
+   <div>
+    <h3>The goal</h3>
+    <p class="muted">At Foundry Robotics in Emeryville we built a cell that finds a D-shaped ignition cover (about 98 × 74 × 14 mm) and an engine anywhere on a worktable. Arm A measures the receiving surface, the seat. Arm B picks the cover up, places it on the seat and checks where it landed. Every cycle starts and ends at HOME.</p>
+    <h3>Why it is interesting</h3>
+    <p class="muted">Nothing is fixtured. A small error in a camera pose, the estimated seat centre or the part's position between the fingers moves the final placement by millimetres. The interesting problems were keeping three cameras and two arms in one coordinate frame, finding a thin metal part reliably, and finding out where placement error enters the cycle.</p>
+    <h3>Where it matters</h3>
+    <p class="muted">A factory switching between product variants could locate parts after they move instead of building a dedicated fixture for each one: loading housings into a machining station, positioning covers before fastening, or handing parts between robots and people.</p>
+   </div>
+   <figure><img class="zoom" src="media/img/dual_arm_cell_wide.webp" alt="The two RO1 arms, the loose cover and the engine in the Foundry cell" loading="lazy"><figcaption>The C2 cell at Foundry Robotics: arm A (right) measures the seat, arm B (left) picks and places.</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<!-- 02 DESIGN -->
+<section class="s" id="design">
+ <div class="wrap">
+  <div class="head"><div><div class="mono kicker">02 / Design</div><h2>One shared frame,<br>two distinct jobs</h2></div><p class="lead">Three depth cameras tie the table, both six-axis arms and the engine seat into one ROS 2 coordinate frame.</p></div>
+  <div class="split">
+   <div>
+    <h3 style="margin-bottom:16px">Design criteria</h3>
+    <ul class="crit">
+     <li><b>CYCLE</b><span>Start and end at HOME; run from one command.</span></li>
+     <li><b>LOCATE</b><span>Find the cover and the engine with no fixed tabletop pose; the engine may move between trials.</span></li>
+     <li><b>PLACE</b><span>Seat the cover within 3 mm of its target.</span></li>
+     <li><b>CALIBRATE</b><span>Camera-to-world calibration below 2 mm RMS.</span></li>
+     <li><b>SAFE</b><span>Respect the overhead frame, the other arm and operator confirmation after any interruption.</span></li>
+    </ul>
+   </div>
+   <div class="arch" aria-label="System architecture">
+    <div class="box"><b>Student laptops</b><span class="hw">Hardware · team laptops on wired Ethernet</span><span class="rl">Role · SSH / VS Code Remote into the Jetson, RViz2 to watch frames, plans and point clouds</span></div>
+    <div class="down">↓</div>
+    <div class="box hot"><b>NVIDIA Jetson Thor</b><span class="hw">Hardware · on-board GPU computer in the cell</span><span class="rl">Role · runs ROS 2 Jazzy, SAM3 (PyTorch + CUDA), calibration, planning and the 50 ms arm streaming loop</span></div>
+    <div class="down">↓</div>
+    <div class="grid g3" style="gap:14px">
+     <div class="box"><b>RO1 arm A</b><span class="hw">Hardware · Standard Bots 6-DOF arm, wrist ZED X Mini</span><span class="rl">Role · measures the engine seat from close range (template match, 4 holes)</span></div>
+     <div class="box hot"><b>Overview camera</b><span class="hw">Hardware · ZED X Mini on the overhead frame</span><span class="rl">Role · global reference; finds the cover and the engine anywhere on the table</span></div>
+     <div class="box"><b>RO1 arm B</b><span class="hw">Hardware · Standard Bots 6-DOF arm, Robotiq 2F-85, wrist ZED X Mini</span><span class="rl">Role · looks at the cover, grasps it, carries it and places it on the seat</span></div>
+    </div>
+    <div class="box" style="margin-top:6px"><b>Data flow</b><span class="rl" style="line-height:1.9">3 × camera streams (RGB + depth, 30 Hz) → <code>/tf</code> calibrated frames → SAM3 mask + point cloud → <code>/grasp/base_waypoints</code> and <code>/place/base_waypoints</code> → IK → <code>/external/joints</code> (joint targets only, no Cartesian commands) → <code>/joint_states</code> back to TF</span></div>
+    <div class="box"><b>Frames</b><span class="rl" style="line-height:1.9"><code>world</code> → arm A / arm B bases (URDF) → wrist cameras (hand–eye) · <code>world</code> → <code>overview_camera</code> (1.55 mm RMS) · <code>world</code> → <code>place_fixture</code> (seat, from template match)</span></div>
+   </div>
+  </div>
+  <h3 style="margin:72px 0 24px">Choices and trade-offs</h3>
+  <div class="grid g3">
+   <div class="card"><div class="n">TWO SCALES</div><h3>Overview, then wrist</h3><p class="muted">The overhead camera sees both parts at once; a wrist camera then resolves the thin cover up close. Moving closer costs time and needs accurate transforms, but avoids relying on a small overhead image for finger contacts.</p></div>
+   <div class="card"><div class="n">LEARNED + GEOMETRIC</div><h3>SAM3, then geometry</h3><p class="muted">A text prompt lets SAM3 isolate the part without a custom training set. Geometry then decides the contacts and motion, so every grasp can be inspected. Missing depth and lighting changes can still affect the boundary.</p></div>
+   <div class="card"><div class="n">FIXED HEIGHT</div><h3>19 mm TCP on a known table</h3><p class="muted">Depth-based grasp heights varied from 10 to 22 mm, and at 10 mm the gripper hit the engine. A fixed TCP height is stable, but a new table height or part thickness needs a new clearance check.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 03 IMPLEMENTATION -->
+<section class="s" id="implementation">
+ <div class="wrap">
+  <div class="head"><div><div class="mono kicker">03 / Implementation</div><h2>How the cell works</h2></div><p class="lead">Follow the measurements from the camera streams to the final placement check. Click any figure to enlarge it.</p></div>
+  <div class="grid g2" style="margin-bottom:56px">
+   <div class="card"><div class="n">HARDWARE</div><p class="muted" style="margin:0">Two Standard Bots RO1 six-axis arms share a table inside an aluminium frame. Each wrist carries a ZED X Mini stereo camera and a third ZED X Mini looks down from the frame. Arm B carries a Robotiq 2F-85 gripper. An NVIDIA Jetson Thor runs everything. The cell uses existing industrial hardware, so no student CAD was needed; the URDF describes the assembly.</p></div>
+   <div class="card"><div class="n">SOFTWARE</div><p class="muted" style="margin:0"><code>cameras.launch.py</code> starts three 30 Hz streams, <code>model.launch.py</code> loads the cell URDF, <code>publish_calib.launch.py</code> publishes the calibrated frames. <code>calibration/</code> holds hand–eye, overview and seat tools, <code>perception/</code> SAM3 and grasping, <code>tasks/</code> the pick, place and handover sequences.</p></div>
+  </div>
+  <div class="pipe"><span class="on">HOME</span><span>Locate</span><span>Match seat</span><span>Grasp</span><span>Place</span><span>Measure</span><span class="on">HOME</span></div>
+
+  <div class="step s01">
+   <div><div class="tag">STEP 01</div><h3>Register the cameras</h3>
+    <p class="muted">Joints and fixed mounts in the URDF relate each wrist camera to its robot base; ROS 2 TF combines them with live joint positions. Hand–eye calibration compares robot motion with board motion across 30 views per wrist. For the overview camera we observed the same AprilGrid from above and from arm B's wrist at 11 positions and fitted one rigid transform: <b>1.55 mm RMS</b>.</p>
+    <p class="muted">Two findings mattered: the grid's black square is 94 mm, not 93 mm (that 1% alone shifted results by 5–9 mm), and arm B's CAD mount was 1.1° off (spread 1.76 → 0.95 mm after the fix). Chaewon replaced unstable 3D-printed mounts and cross-calibrated the wrists to under 1 mm RMS.</p></div>
+   <div class="figrows">
+    <figure class="figrow"><img class="zoom" src="media/img/calib_live_view.webp" alt="Live view of three cameras detecting the calibration board, next to the calibration script" loading="lazy"><figcaption><b>Recording calibration samples.</b> All three cameras detect the AprilGrid at once; blurry or partial views are rejected automatically before they enter the fit.</figcaption></figure>
+    <figure class="figrow"><img class="zoom" src="media/img/tcp_frames_check.webp" alt="World and tool frames projected onto the overview image" loading="lazy"><figcaption><b>Checking the result.</b> World, arm A and arm B tool frames projected onto the overview image; the arm B TCP lands on the real gripper tip.</figcaption></figure>
+   </div>
+  </div>
+
+  <div class="step">
+   <div><div class="tag">STEP 02</div><h3>Locate both objects, match the seat</h3>
+    <p class="muted">One command sends both arms HOME. The overview point cloud gives coarse positions for the engine and the cover. Arm A then moves over the engine and matches the saved cover outline to the seat edges with a chamfer distance (about <b>0.69 mm</b>); all four mounting holes must line up, which rejects wrong rotations. Meanwhile arm B moves over the loose cover.</p></div>
+   <div class="grid g3"><figure><img class="zoom" src="media/img/overview_engine_scan.webp" alt="Overview camera finds the engine" loading="lazy"><figcaption>Overview scan finds the engine.</figcaption></figure><figure><img class="zoom" src="media/img/cover_template.webp" alt="Saved cover outline with four holes" loading="lazy"><figcaption>Saved outline, four numbered holes.</figcaption></figure><figure><img class="zoom" src="media/img/seat_match.webp" alt="Cover outline matched onto the seat" loading="lazy"><figcaption>Match on a rotated engine.</figcaption></figure></div>
+  </div>
+
+  <div class="step">
+   <div><div class="tag">STEP 03</div><h3>Isolate the cover</h3>
+    <p class="muted"><code>sam3_live_grasp.py</code> prompts SAM3 with “metal cover with mounting holes”. RGB, intrinsics and depth are synchronised; 3D points are projected into the image and those inside the mask form the cover's point cloud.</p></div>
+   <div class="grid g2"><figure><img class="zoom" src="media/img/sam3_pipeline.webp" alt="RGB image, SAM3 detection, mask and filtered point cloud" loading="lazy"><figcaption>RGB → SAM3 detection → mask → point-cloud filter.</figcaption></figure><figure><img class="zoom" src="media/img/ransac_clusters.webp" alt="Scene clusters after RANSAC" loading="lazy"><figcaption>Table removed with RANSAC, objects clustered.</figcaption></figure></div>
+  </div>
+
+  <div class="step">
+   <div><div class="tag">STEP 04</div><h3>Choose opposing contacts</h3>
+    <p class="muted">To detect the overall shape and the orientation of the object, we use PCA (Principal Component Analysis) on the point cloud data to get the principal axes. Then, we use the convex hull algorithm to get the contour points that enclose the given object, thereby obtaining the boundary. To get the centroid, we compared two methods. Initially, we took the mean value of the whole point cloud data, but this proved to be unreliable due to the reflected lights from the shiny cover. We then changed to using the centre of the traced mask boundary.</p>
+    <p class="muted"><b style="color:var(--ink)">Candidate contacts.</b> An outward normal is computed for every edge of the hull. The boundary is sampled about every 1 mm and every pair of samples is a possible pair of finger contacts.</p>
+    <p class="muted"><b style="color:var(--ink)">Choosing one.</b> A pair is kept only if the line between the contacts lies inside both inward friction cones and fits the gripper opening. The rest are ranked by a weighted score that favours opposing normals, contacts near the centroid and a smaller jaw opening. Table clearance is then checked; reducing insertion from 10 to 8 mm stopped that check rejecting every flat-cover grasp.</p></div>
+   <div class="grid g2"><figure><img class="zoom" src="media/img/pca_pointcloud_axes.webp" alt="Principal axes on the cover point cloud" loading="lazy"><figcaption>Principal axes on the isolated cover.</figcaption></figure><figure><img class="zoom" src="media/img/grasp_candidates_ranked.webp" alt="Ranked grasp candidates and chosen grasp" loading="lazy"><figcaption>Ranked candidates and the chosen grasp.</figcaption></figure>
+    <figure class="vid" style="grid-column:1/-1"><video controls playsinline preload="none" poster="media/video/cw_rviz_realtime_grasp.jpg"><source src="media/video/cw_rviz_realtime_grasp.mp4" type="video/mp4"></video><span class="vtag">RVIZ · REAL-TIME GRASP POSE (CHAEWON, UNEDITED)</span><figcaption>Chaewon: the grasp pose (gold gripper) is regenerated live as the cover moves on the table.</figcaption></figure></div>
+  </div>
+
+  <div class="step">
+   <div><div class="tag">STEP 05</div><h3>Solve the joints and lift</h3>
+    <p class="muted"><code>grasp_pose_transformer.py</code> converts the chosen grasp into arm B's base frame and generates approach, grasp and lift poses.</p>
+    <p class="muted"><b style="color:var(--ink)">Inverse kinematics.</b> The six joints are modelled from the cell URDF. PyKDL solves IK with Newton–Raphson using the Jacobian pseudoinverse: θ<sub>k+1</sub> = θ<sub>k</sub> + J(θ<sub>k</sub>)<sup>†</sup>e<sub>k</sub>, repeated until the position and orientation error e is small.</p>
+    <p class="muted"><b style="color:var(--ink)">Trajectories.</b> The move to pre-grasp is interpolated in joint space; the grasp and lift follow straight Cartesian paths, with linear interpolation for position and SLERP for orientation. IK is solved along each Cartesian path, and the joint waypoints are joined with cubic splines θ(t) = a₀ + a₁t + a₂t² + a₃t³, time-scaled to stay within velocity and acceleration limits. The arms only accept joint targets, so every move goes through this step.</p>
+    <p class="muted">The carry to the engine is planned separately (Step 06).</p></div>
+   <div class="grid g2"><figure><img class="zoom" src="media/img/grasp_pose_rviz.webp" alt="Grasp pose in RViz" loading="lazy"><figcaption>Grasp pose on the reconstructed part.</figcaption></figure><figure><img class="zoom" src="media/img/ik_jacobian_path.webp" alt="IK path in RViz" loading="lazy"><figcaption>Jacobian-based IK path checked in RViz.</figcaption></figure>
+    <figure class="vid" style="grid-column:1/-1"><video controls playsinline preload="none" poster="media/video/cw_rviz_grasp_trajectory.jpg"><source src="media/video/cw_rviz_grasp_trajectory.mp4" type="video/mp4"></video><span class="vtag">RVIZ · GRASP TRAJECTORY (CHAEWON, UNEDITED)</span><figcaption>Chaewon: approach, grasp and lift trajectory generated from the detected cover position.</figcaption></figure></div>
+  </div>
+
+  <div class="step">
+   <div><div class="tag">STEP 06 · LÉO POUILLY</div><h3>Plan a collision-free transit</h3>
+    <p class="muted">For the move from the lifted pose to the pre-place pose above the engine, Léo built a joint-space RRT-Connect planner for arm B (<code>planning_rrt/</code>). It reuses the cell's kinematics, sphere collision model and speed limits rather than copying them, and every plan is re-checked by an independent <code>check_trajectory</code> that shares no code with the planner.</p>
+    <p class="muted">The sphere model overshot the real links by 6+ cm, so arm B's upper arm was always flagged against its base and the Vention stand; those pairs are now measured on the real mesh, with the 20 mm margin kept. Caching mesh distances cut a plan from ~166 s to ~8 s. The goal IK search went from 41 seeds, which failed at random, to ~400 over the whole joint range. The obstacle model covers the table, both wrist cameras, the held cover and the overview mount, and <code>obstacles_from_scan.py</code> finds a foam block in the 3-camera snapshot.</p>
+    <p class="muted"><code>execute.py</code> only runs plans that pass: it checks the plan hash, refuses simulation plans and plans older than 30 min, all before connecting to the robot. <b class="err">Not yet run on the robot</b> — real plans from live arm B poses were previewed in RViz, but the executed transit was not done before the deadline.</p>
+    <div class="card" style="margin-top:24px"><div class="n">THE ARM MOVES ONLY AFTER FIVE CHECKS PASS</div><ol class="muted" style="margin:0;padding-left:20px;line-height:1.8"><li>Plan file unchanged — sha256 matches the reviewed plan</li><li>Real, fresh plan — no simulation mark, under 30 min old</li><li>Robot at the start — arms within 0.003 rad, jaws within 0.01</li><li>Independent check — PASS on the live joints</li><li>Operator confirms — types EXECUTE, hand on the E-stop</li></ol></div></div>
+   <div class="grid g2">
+    <figure style="grid-column:1/-1"><img class="zoom" src="media/img/rrt_foam_rviz.webp" alt="RViz: arm B carries the cover over the foam block along the planned path" loading="lazy"><figcaption>RViz simulation: arm B carries the cover around the foam block (yellow: planned tool path). 24 raw RRT points shortened to 4 waypoints, 21.8 mm smallest clearance, peak 0.143 rad/s.</figcaption></figure>
+    <figure><img class="zoom" src="media/img/rrt_decision_tree.webp" alt="Decision tree for the planned carry" loading="lazy"><figcaption>How the carry is decided: straight move if the direct path is free, RRT-Connect plus greedy shortcut if not; independent check and five gates before execution.</figcaption></figure>
+    <figure><img class="zoom" src="media/img/rrt_foam_cell.webp" alt="Real cell with the foam block between the arms" loading="lazy"><figcaption>The real cell with the foam block. The real run with this obstacle is the next step.</figcaption></figure>
+    <figure><img class="zoom" src="media/img/rrt_2d_example.webp" alt="2-D RRT example: straight line to the goal crosses the obstacle" loading="lazy"><figcaption>2-D example (<code>planning_rrt/rrt.py</code>): the straight line crosses the obstacle, so RRT-Connect searches around it. The real planner works in 6 joints.</figcaption></figure>
+    <figure><img class="zoom" src="media/img/rrt_timing.webp" alt="Joint speed per segment, each starting and stopping at rest under the 0.15 rad/s cap" loading="lazy"><figcaption>Rest-to-rest timing, s(u) = 3u² − 2u³: every segment starts and stops at rest, so the peak is 0.15 / 1.05 = 0.143 rad/s.</figcaption></figure>
+   </div>
+  </div>
+
+  <div class="step">
+   <div><div class="tag">STEP 07</div><h3>Place, inspect, return</h3>
+    <p class="muted">The planner composes world → seat → cover → TCP to find the tool pose that puts the held cover on the seat. Arm B approaches from above and descends vertically, releases, and a camera measures the offset (<code>check_place</code>); a TF fallback keeps a lookup failure from being reported as a missing cover. Both arms return HOME.</p></div>
+   <div class="grid g2"><figure><img class="zoom" src="media/img/cover_placed_on_engine.webp" alt="Gripper placing the cover on the engine" loading="lazy"><figcaption><b class="err">Placement error.</b> Arm B lowering the cover: the cover is offset and tilted relative to the seat and overhangs the rim on one side. Runs like this missed by 4.6–8.4 mm, above the &lt; 3 mm target.</figcaption></figure><figure><img class="zoom" src="media/img/cover_seated_success.webp" alt="Cover seated flush on the engine, gripper still holding it" loading="lazy"><figcaption><b style="color:#4ade80">Seated flush.</b> A successful run: the cover sits level on the engine seat with no visible gap before the jaws open.</figcaption></figure></div>
+  </div>
+ </div>
+</section>
+
+<!-- 04 RESULTS -->
+<section class="s" id="results">
+ <div class="wrap">
+  <div class="head"><div><div class="mono kicker">04 / Results</div><h2>What the cell did</h2></div><p class="lead">The cell located the loose cover, picked it up, placed it on the engine and measured the result. We met the 3 mm target at Showcase; later trials show what it takes to repeat it.</p></div>
+  <figure class="vid wide" id="reel"><video controls playsinline preload="metadata" poster="media/video/highlight_reel.jpg"><source src="media/video/highlight_reel.mp4" type="video/mp4"></video><span class="vtag">HIGHLIGHT REEL · 67 s</span></figure>
+  <figcaption style="margin-bottom:56px">Edited from team phone recordings, sped up 1.5–4×.</figcaption>
+
+  <div class="grid g3">
+   <figure class="vid tall"><video controls muted playsinline preload="none" poster="media/video/pick_place_success.jpg"><source src="media/video/pick_place_success.mp4" type="video/mp4"></video><span class="vtag">PICK → SEAT · 1.5×</span></figure>
+   <figure class="vid tall"><video controls muted playsinline preload="none" poster="media/video/pick_to_engine.jpg"><source src="media/video/pick_to_engine.mp4" type="video/mp4"></video><span class="vtag">GRASP + TRANSFER · 1.5×</span></figure>
+   <figure class="vid tall"><video controls muted playsinline preload="none" poster="media/video/grasp_pick_place_chaewon.jpg"><source src="media/video/grasp_pick_place_chaewon.mp4" type="video/mp4"></video><span class="vtag">AUTONOMOUS PICKUP · 1.5×</span></figure>
+  </div>
+  <div class="grid g2" style="margin-top:24px">
+   <figure class="vid wide"><video controls muted playsinline preload="none" poster="media/video/full_cycle_wide.jpg"><source src="media/video/full_cycle_wide.mp4" type="video/mp4"></video><span class="vtag">FULL CYCLE, BOTH ARMS · 4×</span></figure>
+   <figure class="vid wide"><video controls muted playsinline preload="none" poster="media/video/place_closeup.jpg"><source src="media/video/place_closeup.mp4" type="video/mp4"></video><span class="vtag">PLACEMENT CLOSE-UP</span></figure>
+   <figure class="vid wide"><video controls muted playsinline preload="none" poster="media/video/both_arms_run_wide.jpg"><source src="media/video/both_arms_run_wide.mp4" type="video/mp4"></video><span class="vtag">BOTH ARMS, WIDE VIEW</span></figure>
+   <figure class="vid wide"><video controls muted playsinline preload="none" poster="media/video/corrected_place_run_screen.jpg"><source src="media/video/corrected_place_run_screen.mp4" type="video/mp4"></video><span class="vtag">DEC 18 · CORRECTED RUN, SCREEN</span></figure>
+  </div>
+
+  <h3 style="font-size:30px;font-weight:800;text-transform:uppercase;margin:96px 0 8px">Chaewon's recordings</h3>
+  <p class="muted" style="margin-bottom:28px">Unedited phone recordings of the cell from Dec 7–10, with sound.</p>
+  <div class="grid g4 cwg">
+   <figure class="vid"><video controls playsinline preload="none" poster="media/video/cw_VID-20261207-WA0008.jpg"><source src="media/video/cw_VID-20261207-WA0008.mp4" type="video/mp4"></video><span class="vtag">DEC 7 · FIRST GRASP</span></figure>
+   <figure class="vid"><video controls playsinline preload="none" poster="media/video/cw_VID-20261208-WA0000.jpg"><source src="media/video/cw_VID-20261208-WA0000.mp4" type="video/mp4"></video><span class="vtag">DEC 8 · PICK AND PLACE</span></figure>
+   <figure class="vid"><video controls playsinline preload="none" poster="media/video/cw_VID-20261208-WA0001.jpg"><source src="media/video/cw_VID-20261208-WA0001.mp4" type="video/mp4"></video><span class="vtag">DEC 8 · CARRY TO THE ENGINE</span></figure>
+   <figure class="vid"><video controls playsinline preload="none" poster="media/video/cw_VID-20261210-WA0001.jpg"><source src="media/video/cw_VID-20261210-WA0001.mp4" type="video/mp4"></video><span class="vtag">DEC 10 · FULL CYCLE 1</span></figure>
+   <figure class="vid"><video controls playsinline preload="none" poster="media/video/cw_VID-20261210-WA0002.jpg"><source src="media/video/cw_VID-20261210-WA0002.mp4" type="video/mp4"></video><span class="vtag">DEC 10 · FULL CYCLE 2</span></figure>
+   <figure class="vid"><video controls playsinline preload="none" poster="media/video/cw_VID-20261210-WA0003.jpg"><source src="media/video/cw_VID-20261210-WA0003.mp4" type="video/mp4"></video><span class="vtag">DEC 10 · FULL CYCLE 3</span></figure>
+   <figure class="vid"><video controls playsinline preload="none" poster="media/video/cw_VID-20261210-WA0004.jpg"><source src="media/video/cw_VID-20261210-WA0004.mp4" type="video/mp4"></video><span class="vtag">DEC 10 · HAND FOLLOWING</span></figure>
+   <figure class="vid"><video controls playsinline preload="none" poster="media/video/cw_VID-20261210-WA0000.jpg"><source src="media/video/cw_VID-20261210-WA0000.mp4" type="video/mp4"></video><span class="vtag">DEC 10 · WIDE VIEW</span></figure>
+  </div>
+
+  <div class="split" style="margin-top:96px">
+   <div>
+    <h3 style="font-size:30px;font-weight:800;text-transform:uppercase;margin-bottom:16px">Placement error</h3>
+    <p class="muted">Camera feedback brought the error from 9.0 to 2.2 mm by Showcase. Repeated full cycles then landed at 4.6–8.4 mm, but within about 1 mm for the same grip orientation. A 5.6 mm seat-frame offset plus a ~3 mm in-hand offset that flips with the grip explains all four Dec 18 runs within ±0.6 mm. Releasing at the taught height gave a similar error, so rim contact is unlikely. The first corrected run, with the engine moved, missed by 4.0 mm, so the correction still has to be tested at the original position.</p>
+   </div>
+   <div class="card">
+    <div class="mono" style="color:#9a9a9e;margin-bottom:20px">mm from target · gold line = 3 mm target</div>
+    <div class="bars">
+     <div class="bar"><span>Dec 10 · no feedback</span><div class="track"><div class="fill" style="left:0;width:90%;background:#6b6b70"></div><div class="target" style="left:30%"></div></div><span>9.0</span></div>
+     <div class="bar"><span>Dec 11 · Showcase</span><div class="track"><div class="fill" style="left:0;width:22%;background:#3ddc97"></div><div class="target" style="left:30%"></div></div><span style="color:#3ddc97">2.2</span></div>
+     <div class="bar"><span>Dec 16 · full cycles</span><div class="track"><div class="fill" style="left:46%;width:29%;background:var(--org)"></div><div class="target" style="left:30%"></div></div><span>4.6–7.5</span></div>
+     <div class="bar"><span>Dec 18 · 4 runs</span><div class="track"><div class="fill" style="left:46%;width:38%;background:var(--org)"></div><div class="target" style="left:30%"></div></div><span>4.6–8.4</span></div>
+     <div class="bar"><span>Dec 18 · corrected</span><div class="track"><div class="fill" style="left:0;width:40%;background:var(--gold)"></div><div class="target" style="left:30%"></div></div><span style="color:var(--gold)">4.0</span></div>
+     <div class="axis"><span></span><div><span>0</span><span>5</span><span>10</span></div><span></span></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:56px">
+   <div class="card"><div class="n">CALIBRATION · TARGET MET</div><p class="muted" style="margin:0">Overview registration 1.55 mm RMS over 11 positions; wrist reprojection ≈0.5 px; seat plane fit 0.59 mm; seat outline 0.6–0.7 mm.</p></div>
+   <div class="card"><div class="n">PLANNING · 15 CHECKS PASSED</div><p class="muted" style="margin:0">Caching mesh distances cut RRT-Connect planning from ~166 s to 8 s; a detour around a foam block was simulated and checked independently.</p></div>
+   <div class="card"><div class="n">RELIABILITY FIXES</div><p class="muted" style="margin:0">Grasp height fixed at 19 mm, a false E-stop prompt removed, a TF fallback in <code>check_place</code>, and the seat distance limit raised from 150 to 200 mm for rotated engines.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- AFTER SHOWCASE: HANDOVER -->
+<section class="band" id="handover">
+ <div class="wrap">
+  <div class="split">
+   <div>
+    <div class="mono">After Showcase · human-to-robot handover</div>
+    <h2 style="margin:14px 0 24px">Hand it<br>to the robot</h2>
+    <p>Arm B removes the scanned environment, the engine and both arms from the overview point cloud, clusters what is left with DBSCAN and turns its camera to the hand. SAM3 and a new plate tracker fit the D-shape about 10 times a second; arm B follows at 18 cm and waits for 2 s of stillness before moving in. Arm A takes the seat picture in parallel.</p>
+    <p><b>Status:</b> detection, lock-on and following work on the robot. The final grab has not triggered yet; the dual-arm sequence is shown in simulation.</p>
+   </div>
+   <div class="grid g2">
+    <figure class="vid tall"><video controls muted playsinline preload="none" poster="media/video/handover_hand_follow.jpg"><source src="media/video/handover_hand_follow.mp4" type="video/mp4"></video><span class="vtag">ARM B FOLLOWS THE COVER IN A HAND · 2×</span></figure>
+    <figure class="vid tall"><video controls muted playsinline preload="none" poster="media/video/handover_approach.jpg"><source src="media/video/handover_approach.mp4" type="video/mp4"></video><span class="vtag">APPROACH TO A PERSON · 2×</span></figure>
+   </div>
+  </div>
+  <div class="grid g2" style="margin-top:32px">
+   <figure class="vid wide"><video controls muted playsinline preload="none" poster="media/video/handover_sim_still.jpg"><source src="media/video/handover_sim_dual_arm.mp4" type="video/mp4"></video><span class="vtag">SIMULATION · DUAL-ARM HANDOVER</span></figure>
+   <figure class="vid wide"><video controls muted playsinline preload="none" poster="media/video/hand_tracking_dec10.jpg"><source src="media/video/hand_tracking_dec10.mp4" type="video/mp4"></video><span class="vtag">DEC 10 · FIRST HAND TRACKING · 3×</span></figure>
+  </div>
+ </div>
+</section>
+
+<!-- 05 CONCLUSION -->
+<section class="s" id="conclusion">
+ <div class="wrap">
+  <div class="head"><div><div class="mono kicker">05 / Conclusion</div><h2>What limits<br>placement accuracy?</h2></div><p class="lead">Reliable pickup was only the first step. The hardest part was keeping the reference frames aligned after the fingers closed.</p></div>
+  <div class="grid g2">
+   <div class="card"><div class="n">AGAINST THE CRITERIA</div><h3>Met and not yet</h3><p class="muted">One-command HOME-to-HOME cycle, fixture-free localisation and calibration under 2 mm were met. Placement met 3 mm at Showcase but later trials exceeded it, even with a sub-millimetre seat fit.</p></div>
+   <div class="card"><div class="n">DIFFICULTIES</div><h3>Small errors, big effect</h3><p class="muted">A 1% board-size error, a 1.1° mount error and a few millimetres of slip in the fingers each moved the result more than the target allows. Camera daemons locking and CPU load on the 50 ms streaming loop also cost time.</p></div>
+  </div>
+  <div class="split" style="margin-top:72px">
+   <div><h3 style="font-size:30px;font-weight:800">What's NEXT?</h3></div>
+   <div>
+    <p class="muted"><b style="color:var(--ink)">Mon Dec 21 and Tue Dec 22 at Foundry.</b> Foundry has invited us back to finish two things.</p>
+    <p class="muted"><b style="color:var(--org)">Placement:</b> repeat the corrected run at the original engine position and a third position, alternating grip, and compare mean and spread by location; target under 2 mm anywhere on the table.</p>
+    <p class="muted"><b style="color:var(--org)">Handover:</b> retry the grab with a one-end pinch at 30–40° tilt, let arm A watch the last 6 cm of arm B's approach, and measure the grip from 25 cm with arm A's camera.</p>
+    <p class="muted">Further out: arm-to-arm collision checking, robot-to-robot handover, bimanual mating, and other parts matched the same way.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 06 TEAM -->
+<section class="s" id="team">
+ <div class="wrap">
+  <div class="head"><div><div class="mono kicker">06 / Team</div><h2>The project team</h2></div><p class="lead">Four UC Berkeley students working at Foundry Robotics in Emeryville with academic and industry supervision.</p></div>
+  <div class="grid g4">
+   <div class="member"><h3>Paul Lee</h3><div class="role">Placement · calibration · handover</div><p>MEng in Mechanical Engineering. Calibrated the overview and arm B cameras, built engine detection and seat matching against a saved template, linked the place planner to camera feedback and combined the cycle into one command. Fixed the grasp height, false E-stop, TF fallback and seat check, and built handover tracking and grip measurement.</p></div>
+   <div class="member"><h3>Chaewon Baek</h3><div class="role">Integration · perception · grasping</div><p>MechE PhD student. Connected both RO1 arms and all three cameras to ROS 2 on the Jetson Thor, set up URDF mounts, TF frames, CUDA and PyTorch, developed hand–eye and inter-arm calibration, combined SAM3 with depth, and built boundary-based grasping, PyKDL IK and trajectory generation.</p></div>
+   <div class="member"><h3>Louis Labesse</h3><div class="role">Calibration · reporting</div><p>MEng in Mechanical Engineering, product design. Collected calibration views, rechecked arm A with a ChArUco board and compared reprojection errors, and built the team's task tracker, engineering logbook and report.</p></div>
+   <div class="member"><h3>Léo Pouilly</h3><div class="role">Planning · validation</div><p>MEng in Mechanical Engineering. Recorded RGB-D frames and measured the covers, built the RRT-Connect planner, corrected over-conservative collision geometry, cached mesh distances and simulated a detour around an obstacle with the cover in the gripper.</p></div>
+  </div>
+  <p class="muted" style="margin-top:40px">Supervised by Kourosh Salahi (TA, UC Berkeley) and Daniel Municio (Foundry Robotics).</p>
+ </div>
+</section>
+
+<!-- 07 RESOURCES -->
+<section class="s" id="resources">
+ <div class="wrap">
+  <div class="head"><div><div class="mono kicker">07 / Resources</div><h2>Code and materials</h2></div></div>
+  <div class="grid g3 res">
+   <div><div class="mono kicker" style="margin-bottom:8px">Source</div>
+    <a href="https://github.com/Kaygon/C206A_final_project">Kaygon / C206A_final_project ↗<br><span>ROS 2 robot software (access set by the repo owner)</span></a>
+    <a href="#implementation"><code>urdf/</code> · launch files<br><span>cameras, model and calibration startup</span></a>
+    <a href="#implementation"><code>calibration/</code> · <code>perception/</code> · <code>tasks/</code><br><span>calibration, SAM3 + grasping, pick / place / handover</span></a>
+   </div>
+   <div><div class="mono kicker" style="margin-bottom:8px">Data sheets</div>
+    <a href="https://help.standardbots.com/src/ro1-manual.pdf">Standard Bots RO1 manual ↗</a>
+    <a href="https://www.stereolabs.com/en-eu/datasheets">Stereolabs ZED X / ZED X Mini ↗</a>
+    <a href="https://assets.robotiq.com/website-assets/support_documents/document/2F-85_2F-140_General_PDF_20210623.pdf">Robotiq 2F-85 manual ↗</a>
+    <a href="https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/">NVIDIA Jetson Thor ↗</a>
+   </div>
+   <div><div class="mono kicker" style="margin-bottom:8px">Materials</div>
+    <a href="media/video/highlight_reel.mp4">Highlight reel · MP4</a>
+    <a href="measurements.csv">Measurement summary · CSV</a>
+    <a href="https://github.com/Kaygon/C206A_final_project">Robot code · GitHub ↗<br><span>Kaygon / C206A_final_project</span></a>
+   </div>
+  </div>
+  <p class="muted" style="margin-top:48px;font-size:14px">The cell uses existing industrial hardware; no student-designed CAD is included. Photos and videos by the team at Foundry Robotics. Robot IPs, serial numbers and credentials are intentionally not published.</p>
+ </div>
+</section>
+
+<footer><div class="wrap">FOUNDRY ROBOTICS × UC BERKELEY · EECS C106A / ME 206A · TEAM 34 · FALL 2026 · EMERYVILLE, CA</div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-label="Enlarged figure"><img alt=""></div>
+<script>
+(function(){
+ var nav=document.getElementById('nav');
+ function onScroll(){nav.classList.toggle('solid',window.scrollY>40)}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ var links=[].slice.call(document.querySelectorAll('.links a'));
+ var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+ if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=secs.indexOf(e.target);links.forEach(function(l,j){l.classList.toggle('on',i===j)})}})},{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(function(s){if(s)io.observe(s)});
+ }
+ var lb=document.getElementById('lb'),lbi=lb.querySelector('img');
+ document.addEventListener('click',function(e){var t=e.target;if(t.classList&&t.classList.contains('zoom')){lbi.src=t.currentSrc||t.src;lbi.alt=t.alt;lb.classList.add('open')}else if(lb.contains(t)){lb.classList.remove('open')}});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('open')});
+ var rep=document.getElementById('rep'),menu=document.getElementById('menu');
+ rep.addEventListener('click',function(){var o=menu.hidden;menu.hidden=!o;rep.setAttribute('aria-expanded',String(o))});
+ menu.addEventListener('click',function(e){if(e.target.tagName==='A'){menu.hidden=true;rep.setAttribute('aria-expanded','false')}});
+ var bg=document.querySelector('.bgv');
+ if(bg&&window.matchMedia){var mq=window.matchMedia('(prefers-reduced-motion: reduce)');function m(){if(mq.matches){bg.pause()}else{var p=bg.play();if(p&&p.catch)p.catch(function(){})}}m();if(mq.addEventListener)mq.addEventListener('change',m)}
+})();
+</script>
+</body>
+</html>
