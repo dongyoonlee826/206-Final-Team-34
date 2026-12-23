@@ -129,6 +129,7 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
 .hero.bp p{color:#e6eaff;font-size:20px;max-width:480px;margin:0 0 36px}
 .play{display:inline-flex;align-items:center;gap:18px;color:#fff;text-decoration:none}
 .play span{width:76px;height:76px;border-radius:50%;background:#F2B93B;color:#17256b;display:flex;align-items:center;justify-content:center;font-size:24px}
+.plays{display:flex;flex-wrap:wrap;gap:20px 36px}#reel,#handover-film{scroll-margin-top:110px}
 .play b{font-size:18px}.play small{font-family:"IBM Plex Mono",monospace;color:#c9d4ff;font-size:14px}
 .play:hover span{background:#ffd27a}
 .bpr{margin:0}.schem{width:100%;height:auto}
@@ -214,7 +215,10 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
    <div class="mono bpk"><i></i>C106A / C206A &nbsp;&nbsp;·&nbsp;&nbsp; Team 34</div>
    <h1>Find it.<br>Pick it.<br>Seat it<em>.</em></h1>
    <p>Arm A measures the engine seat. Arm B picks up the loose cover, sets it down and checks the fit — on an engine that moves between trials.</p>
-   <a class="play" href="#reel"><span>▶</span><b>Watch the film</b><small>01:07</small></a>
+   <div class="plays">
+    <a class="play" href="#reel"><span>▶</span><b>Watch the film</b><small>01:07</small></a>
+    <a class="play" href="#handover-film"><span>▶</span><b>Watch the handover</b><small>00:21</small></a>
+   </div>
   </div>
   <figure class="bpr"><div class="anim"><img class="base" src="media/img/hero_base.png" alt="" width="960" height="880" aria-hidden="true"><img class="cov" src="media/img/hero_cover.png" alt="" width="960" height="880" aria-hidden="true"></div><img class="still" src="media/img/hero_schematic.png" alt="Exploded schematic: the D-shaped ignition cover (arm B) above its seat on the engine (arm A), nominal cover 98 × 74 × 14 mm" width="960" height="880"></figure>
  </div>
@@ -247,7 +251,7 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
     <h3>Where it matters</h3>
     <p class="muted">A factory switching between product variants could locate parts after they move instead of building a dedicated fixture for each one: loading housings into a machining station, positioning covers before fastening, or handing parts between robots and people.</p>
    </div>
-   <figure><img class="zoom" src="media/img/dual_arm_cell_wide.webp" alt="The two RO1 arms, the loose cover and the engine in the Foundry cell" loading="lazy"><figcaption>The C2 cell at Foundry Robotics: arm A (right) measures the seat, arm B (left) picks and places.</figcaption></figure>
+   <figure><img width="1800" height="1013" class="zoom" src="media/img/dual_arm_cell_wide.webp" alt="The two RO1 arms, the loose cover and the engine in the Foundry cell" loading="lazy"><figcaption>The C2 cell at Foundry Robotics: arm A (right) measures the seat, arm B (left) picks and places.</figcaption></figure>
   </div>
  </div>
 </section>
@@ -304,21 +308,21 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
     <p class="muted">Joints and fixed mounts in the URDF relate each wrist camera to its robot base; ROS 2 TF combines them with live joint positions. Hand–eye calibration compares robot motion with board motion across 30 views per wrist. For the overview camera we observed the same AprilGrid from above and from arm B's wrist at 11 positions and fitted one rigid transform. This resulted in only <b>1.55 mm RMS</b> error.</p>
     <p class="muted">Two findings mattered: the grid's black square is 94 mm, not 93 mm (that 1% alone shifted results by 5–9 mm), and arm B's CAD mount was 1.1° off (spread 1.76 → 0.95 mm after the fix). We replaced unstable 3D-printed mounts and cross-calibrated the wrists to under 1 mm RMS.</p></div>
    <div class="figrows">
-    <figure class="figrow"><img class="zoom" src="media/img/calib_live_view.webp" alt="Live view of three cameras detecting the calibration board, next to the calibration script" loading="lazy"><figcaption><b>Recording calibration samples.</b> All three cameras detect the AprilGrid at once; blurry or partial views are rejected automatically before they enter the fit.</figcaption></figure>
-    <figure class="figrow"><img class="zoom" src="media/img/tcp_frames_check.webp" alt="World and tool frames projected onto the overview image" loading="lazy"><figcaption><b>Checking the result.</b> World, arm A and arm B tool frames projected onto the overview image; the arm B TCP lands on the real gripper tip.</figcaption></figure>
+    <figure class="figrow"><img width="1800" height="1047" class="zoom" src="media/img/calib_live_view.webp" alt="Live view of three cameras detecting the calibration board, next to the calibration script" loading="lazy"><figcaption><b>Recording calibration samples.</b> All three cameras detect the AprilGrid at once; blurry or partial views are rejected automatically before they enter the fit.</figcaption></figure>
+    <figure class="figrow"><img width="1800" height="1125" class="zoom" src="media/img/tcp_frames_check.webp" alt="World and tool frames projected onto the overview image" loading="lazy"><figcaption><b>Checking the result.</b> World, arm A and arm B tool frames projected onto the overview image; the arm B TCP lands on the real gripper tip.</figcaption></figure>
    </div>
   </div>
 
   <div class="step">
    <div><div class="tag">STEP 02</div><h3>Locate both objects</h3>
     <p class="muted">The overview point cloud gives coarse positions for the engine and the cover. Each pixel is cast onto the fitted table plane instead of trusting depth, which reads the table about 8 cm low. The cover is the silver patch on the black table; the engine is its top layer, even when it touches other objects. These rough positions only aim the wrist cameras: arm B moves over the loose cover and arm A over the engine.</p></div>
-   <figure><img class="zoom" src="media/img/overview_engine_scan.webp" alt="Overview camera finds the engine" loading="lazy"><figcaption>Overview scan finds the engine.</figcaption></figure>
+   <figure><img width="1800" height="1125" class="zoom" src="media/img/overview_engine_scan.webp" alt="Overview camera finds the engine" loading="lazy"><figcaption>Overview scan finds the engine.</figcaption></figure>
   </div>
 
   <div class="step">
    <div><div class="tag">STEP 03</div><h3>Isolate the cover</h3>
     <p class="muted"><code>sam3_live_grasp.py</code> prompts SAM3 with “metal cover with mounting holes”. RGB, intrinsics and depth are synchronised; 3D points are projected into the image and those inside the mask form the cover's point cloud.</p></div>
-   <div class="grid g2"><figure><img class="zoom" src="media/img/sam3_pipeline.webp" alt="RGB image, SAM3 detection, mask and filtered point cloud" loading="lazy"><figcaption>RGB → SAM3 detection → mask → point-cloud filter.</figcaption></figure><figure><img class="zoom" src="media/img/ransac_clusters.webp" alt="Scene clusters after RANSAC" loading="lazy"><figcaption>Table removed with RANSAC, objects clustered.</figcaption></figure></div>
+   <div class="grid g2"><figure><img width="1800" height="1154" class="zoom" src="media/img/sam3_pipeline.webp" alt="RGB image, SAM3 detection, mask and filtered point cloud" loading="lazy"><figcaption>RGB → SAM3 detection → mask → point-cloud filter.</figcaption></figure><figure><img width="1664" height="1182" class="zoom" src="media/img/ransac_clusters.webp" alt="Scene clusters after RANSAC" loading="lazy"><figcaption>Table removed with RANSAC, objects clustered.</figcaption></figure></div>
   </div>
 
   <div class="step">
@@ -326,7 +330,7 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
     <p class="muted">To detect the overall shape and the orientation of the object, we use PCA (Principal Component Analysis) on the point cloud data to get the principal axes. Then, we use the convex hull algorithm to get the contour points that enclose the given object, thereby obtaining the boundary. To get the centroid, we compared two methods. Initially, we took the mean value of the whole point cloud data, but this proved to be unreliable due to the reflected lights from the shiny cover. We then changed to using the centre of the traced mask boundary.</p>
     <p class="muted"><b style="color:var(--ink)">Candidate contacts.</b> An outward normal is computed for every edge of the hull. The boundary is sampled about every 1 mm and every pair of samples is a possible pair of finger contacts.</p>
     <p class="muted"><b style="color:var(--ink)">Choosing one.</b> A pair is kept only if the line between the contacts lies inside both inward friction cones and fits the gripper opening. The rest are ranked by a weighted score that favours opposing normals, contacts near the centroid and a smaller jaw opening. Table clearance is then checked; reducing insertion from 10 to 8 mm stopped that check rejecting every flat-cover grasp.</p></div>
-   <div class="grid g2"><figure><img class="zoom" src="media/img/pca_pointcloud_axes.webp" alt="Principal axes on the cover point cloud" loading="lazy"><figcaption>Principal axes on the isolated cover.</figcaption></figure><figure><img class="zoom" src="media/img/grasp_candidates_ranked.webp" alt="Ranked grasp candidates and chosen grasp" loading="lazy"><figcaption>Ranked candidates and the chosen grasp.</figcaption></figure>
+   <div class="grid g2"><figure><img width="954" height="808" class="zoom" src="media/img/pca_pointcloud_axes.webp" alt="Principal axes on the cover point cloud" loading="lazy"><figcaption>Principal axes on the isolated cover.</figcaption></figure><figure><img width="487" height="229" class="zoom" src="media/img/grasp_candidates_ranked.webp" alt="Ranked grasp candidates and chosen grasp" loading="lazy"><figcaption>Ranked candidates and the chosen grasp.</figcaption></figure>
     <figure class="vid" style="grid-column:1/-1"><video controls playsinline preload="none" poster="media/video/cw_rviz_realtime_grasp.jpg"><source src="media/video/cw_rviz_realtime_grasp.mp4" type="video/mp4"></video><span class="vtag">RVIZ · REAL-TIME GRASP POSE (UNEDITED)</span><figcaption>The grasp pose (gold gripper) is regenerated live as the cover moves on the table.</figcaption></figure></div>
   </div>
 
@@ -336,14 +340,14 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
     <p class="muted"><b style="color:var(--ink)">Inverse kinematics.</b> The six joints are modelled from the cell URDF. PyKDL solves IK with Newton–Raphson using the Jacobian pseudoinverse: θ<sub>k+1</sub> = θ<sub>k</sub> + J(θ<sub>k</sub>)<sup>†</sup>e<sub>k</sub>, repeated until the position and orientation error e is small.</p>
     <p class="muted"><b style="color:var(--ink)">Trajectories.</b> The move to pre-grasp is interpolated in joint space; the grasp and lift follow straight Cartesian paths, with linear interpolation for position and SLERP for orientation. IK is solved along each Cartesian path, and the joint waypoints are joined with cubic splines θ(t) = a₀ + a₁t + a₂t² + a₃t³, time-scaled to stay within velocity and acceleration limits. The arms only accept joint targets, so every move goes through this step.</p>
     <p class="muted">The carry to the engine is planned separately (Step 07).</p></div>
-   <div class="grid g2"><figure><img class="zoom" src="media/img/grasp_pose_rviz.webp" alt="Grasp pose in RViz" loading="lazy"><figcaption>Grasp pose on the reconstructed part.</figcaption></figure><figure><img class="zoom" src="media/img/ik_jacobian_path.webp" alt="IK path in RViz" loading="lazy"><figcaption>Jacobian-based IK path checked in RViz.</figcaption></figure>
+   <div class="grid g2"><figure><img width="1666" height="1316" class="zoom" src="media/img/grasp_pose_rviz.webp" alt="Grasp pose in RViz" loading="lazy"><figcaption>Grasp pose on the reconstructed part.</figcaption></figure><figure><img width="1294" height="998" class="zoom" src="media/img/ik_jacobian_path.webp" alt="IK path in RViz" loading="lazy"><figcaption>Jacobian-based IK path checked in RViz.</figcaption></figure>
     <figure class="vid" style="grid-column:1/-1"><video controls playsinline preload="none" poster="media/video/cw_rviz_grasp_trajectory.jpg"><source src="media/video/cw_rviz_grasp_trajectory.mp4" type="video/mp4"></video><span class="vtag">RVIZ · GRASP TRAJECTORY (UNEDITED)</span><figcaption>Approach, grasp and lift trajectory generated from the detected cover position.</figcaption></figure></div>
   </div>
 
   <div class="step">
    <div><div class="tag">STEP 06</div><h3>Match the seat</h3>
     <p class="muted">While arm B handles the cover, arm A looks down at the engine from close range. A cover outline saved once ahead of time is matched to the seat edges with a chamfer distance (about <b>0.69 mm</b>); all four mounting holes must line up, which rejects wrong rotations. A fingertip check on the holes gave a constant 3.0 mm offset, which pointed to calibration rather than matching. Because the seat is measured each time, the engine can sit anywhere on the table, with no taught position.</p></div>
-   <div class="grid g2"><figure><img class="zoom" src="media/img/cover_template.webp" alt="Saved cover outline with four holes" loading="lazy"><figcaption>Saved outline, four numbered holes.</figcaption></figure><figure><img class="zoom" src="media/img/seat_match.webp" alt="Cover outline matched onto the seat" loading="lazy"><figcaption>Match on a rotated engine.</figcaption></figure></div>
+   <div class="grid g2"><figure><img width="484" height="384" class="zoom" src="media/img/cover_template.webp" alt="Saved cover outline with four holes" loading="lazy"><figcaption>Saved outline, four numbered holes.</figcaption></figure><figure><img width="780" height="640" class="zoom" src="media/img/seat_match.webp" alt="Cover outline matched onto the seat" loading="lazy"><figcaption>Match on a rotated engine.</figcaption></figure></div>
   </div>
 
   <div class="step">
@@ -353,18 +357,18 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
     <p class="muted"><code>execute.py</code> only runs plans that pass: it checks the plan hash, refuses simulation plans and plans older than 30 min, all before connecting to the robot. <b class="err">Not yet run on the robot</b> — real plans from live arm B poses were previewed in RViz, but the executed transit was not done before the deadline.</p>
     <div class="card" style="margin-top:24px"><div class="n">THE ARM MOVES ONLY AFTER FIVE CHECKS PASS</div><ol class="muted" style="margin:0;padding-left:20px;line-height:1.8"><li>Plan file unchanged — sha256 matches the reviewed plan</li><li>Real, fresh plan — no simulation mark, under 30 min old</li><li>Robot at the start — arms within 0.003 rad, jaws within 0.01</li><li>Independent check — PASS on the live joints</li><li>Operator confirms — types EXECUTE, hand on the E-stop</li></ol></div></div>
    <div class="grid g2">
-    <figure style="grid-column:1/-1"><img class="zoom" src="media/img/rrt_foam_rviz.webp" alt="RViz: arm B carries the cover over the foam block along the planned path" loading="lazy"><figcaption>RViz simulation: arm B carries the cover around the foam block (yellow: planned tool path). 24 raw RRT points shortened to 4 waypoints, 21.8 mm smallest clearance, peak 0.143 rad/s.</figcaption></figure>
-    <figure><img class="zoom" src="media/img/rrt_decision_tree.webp" alt="Decision tree for the planned carry" loading="lazy"><figcaption>How the carry is decided: straight move if the direct path is free, RRT-Connect plus greedy shortcut if not; independent check and five gates before execution.</figcaption></figure>
-    <figure><img class="zoom" src="media/img/rrt_foam_cell.webp" alt="Real cell with the foam block between the arms" loading="lazy"><figcaption>The real cell with the foam block. The real run with this obstacle is the next step.</figcaption></figure>
-    <figure><img class="zoom" src="media/img/rrt_2d_example.webp" alt="2-D RRT example: straight line to the goal crosses the obstacle" loading="lazy"><figcaption>2-D example (<code>planning_rrt/rrt.py</code>): the straight line crosses the obstacle, so RRT-Connect searches around it. The real planner works in 6 joints.</figcaption></figure>
-    <figure><img class="zoom" src="media/img/rrt_timing.webp" alt="Joint speed per segment, each starting and stopping at rest under the 0.15 rad/s cap" loading="lazy"><figcaption>Rest-to-rest timing, s(u) = 3u² − 2u³: every segment starts and stops at rest, so the peak is 0.15 / 1.05 = 0.143 rad/s.</figcaption></figure>
+    <figure style="grid-column:1/-1"><img width="1036" height="740" class="zoom" src="media/img/rrt_foam_rviz.webp" alt="RViz: arm B carries the cover over the foam block along the planned path" loading="lazy"><figcaption>RViz simulation: arm B carries the cover around the foam block (yellow: planned tool path). 24 raw RRT points shortened to 4 waypoints, 21.8 mm smallest clearance, peak 0.143 rad/s.</figcaption></figure>
+    <figure><img width="1600" height="1084" class="zoom" src="media/img/rrt_decision_tree.webp" alt="Decision tree for the planned carry" loading="lazy"><figcaption>How the carry is decided: straight move if the direct path is free, RRT-Connect plus greedy shortcut if not; independent check and five gates before execution.</figcaption></figure>
+    <figure><img width="1600" height="1200" class="zoom" src="media/img/rrt_foam_cell.webp" alt="Real cell with the foam block between the arms" loading="lazy"><figcaption>The real cell with the foam block. The real run with this obstacle is the next step.</figcaption></figure>
+    <figure><img width="600" height="620" class="zoom" src="media/img/rrt_2d_example.webp" alt="2-D RRT example: straight line to the goal crosses the obstacle" loading="lazy"><figcaption>2-D example (<code>planning_rrt/rrt.py</code>): the straight line crosses the obstacle, so RRT-Connect searches around it. The real planner works in 6 joints.</figcaption></figure>
+    <figure><img width="1600" height="1024" class="zoom" src="media/img/rrt_timing.webp" alt="Joint speed per segment, each starting and stopping at rest under the 0.15 rad/s cap" loading="lazy"><figcaption>Rest-to-rest timing, s(u) = 3u² − 2u³: every segment starts and stops at rest, so the peak is 0.15 / 1.05 = 0.143 rad/s.</figcaption></figure>
    </div>
   </div>
 
   <div class="step">
    <div><div class="tag">STEP 08</div><h3>Place, inspect, return</h3>
     <p class="muted">The planner composes world → seat → cover → TCP to find the tool pose that puts the held cover on the seat. Arm B approaches from above and descends vertically, releases, and a camera measures the offset (<code>check_place</code>); a TF fallback keeps a lookup failure from being reported as a missing cover. Both arms return HOME.</p></div>
-   <div class="grid g2"><figure><img class="zoom" src="media/img/cover_placed_on_engine.webp" alt="Gripper placing the cover on the engine" loading="lazy"><figcaption><b class="err">Placement error.</b> Arm B lowering the cover: the cover is offset and tilted relative to the seat and overhangs the rim on one side. Runs like this missed by 4.6–8.4 mm, above the &lt; 3 mm target.</figcaption></figure><figure><img class="zoom" src="media/img/cover_seated_success.webp" alt="Cover seated flush on the engine, gripper still holding it" loading="lazy"><figcaption><b style="color:#4ade80">Seated flush.</b> A successful run: the cover sits level on the engine seat with no visible gap before the jaws open.</figcaption></figure></div>
+   <div class="grid g2"><figure><img width="1013" height="1800" class="zoom" src="media/img/cover_placed_on_engine.webp" alt="Gripper placing the cover on the engine" loading="lazy"><figcaption><b class="err">Placement error.</b> Arm B lowering the cover: the cover is offset and tilted relative to the seat and overhangs the rim on one side. Runs like this missed by 4.6–8.4 mm, above the &lt; 3 mm target.</figcaption></figure><figure><img width="720" height="1190" class="zoom" src="media/img/cover_seated_success.webp" alt="Cover seated flush on the engine, gripper still holding it" loading="lazy"><figcaption><b style="color:#4ade80">Seated flush.</b> A successful run: the cover sits level on the engine seat with no visible gap before the jaws open.</figcaption></figure></div>
   </div>
  </div>
 </section>
@@ -438,8 +442,8 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
     <p><b>Result, Dec 22:</b> two complete runs on the robot, from the hand to the engine. Other attempts did not take the cover, for example when it was held far from the camera or tilted steeply. Placement error was not measured, and in the run shown here the cover ends slightly tilted on the seat.</p>
    </div>
    <div class="grid">
-    <figure class="vid wide"><video controls muted playsinline preload="none" poster="media/video/handover_dec22.jpg"><source src="media/video/handover_dec22.mp4" type="video/mp4"></video><span class="vtag">DEC 22 · HAND TO ENGINE, REAL ROBOT · 4×</span></figure>
-    <figure style="margin:0"><img class="zoom" src="media/img/handover_both_arms.webp" alt="Two robot arms over the table, the left gripper holding the cover, the engine in front" loading="lazy" style="width:100%;display:block"></figure>
+    <figure class="vid wide" id="handover-film"><video controls muted playsinline preload="none" poster="media/video/handover_dec22.jpg"><source src="media/video/handover_dec22.mp4" type="video/mp4"></video><span class="vtag">DEC 22 · HAND TO ENGINE, REAL ROBOT · 4×</span></figure>
+    <figure style="margin:0"><img width="1600" height="900" class="zoom" src="media/img/handover_both_arms.webp" alt="Two robot arms over the table, the left gripper holding the cover, the engine in front" loading="lazy" style="width:100%;display:block"></figure>
    </div>
   </div>
   <div class="mono" style="margin:48px 0 16px">Earlier tests and simulation</div>
@@ -475,7 +479,7 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
 <!-- 06 TEAM -->
 <section class="s" id="team">
  <div class="wrap">
-  <div class="split" style="margin-bottom:56px;align-items:center"><div><div class="mono kicker">06 / Team</div><h2>The project team</h2><p class="lead" style="margin-top:24px;color:var(--mute)">Four UC Berkeley students working at Foundry Robotics in Emeryville with academic and industry supervision.</p></div><figure><img class="zoom" src="media/img/team_photo.webp" alt="Team 34: Paul Lee, Chaewon Baek, Louis Labesse and Léo Pouilly" loading="lazy"></figure></div>
+  <div class="split" style="margin-bottom:56px;align-items:center"><div><div class="mono kicker">06 / Team</div><h2>The project team</h2><p class="lead" style="margin-top:24px;color:var(--mute)">Four UC Berkeley students working at Foundry Robotics in Emeryville with academic and industry supervision.</p></div><figure><img width="1400" height="1148" class="zoom" src="media/img/team_photo.webp" alt="Team 34: Paul Lee, Chaewon Baek, Louis Labesse and Léo Pouilly" loading="lazy"></figure></div>
   <div class="grid g4">
    <div class="member"><h3>Paul Lee</h3><div class="role">Placement · calibration · handover</div><p>MEng in Mechanical Engineering. Calibrated the overview and arm B cameras, built engine detection and seat matching against a saved template, linked the place planner to camera feedback and combined the cycle into one command. Fixed the grasp height, false E-stop, TF fallback and seat check, and proposed and built the human-to-robot handover, from tracking the hand to the grab and grip measurement.</p></div>
    <div class="member"><h3>Chaewon Baek</h3><div class="role">Integration · perception · grasping</div><p>MechE PhD student. Connected both RO1 arms and all three cameras to ROS 2 on the Jetson Thor, set up URDF mounts, TF frames, CUDA and PyTorch, developed hand–eye and inter-arm calibration, combined SAM3 with depth, and built boundary-based grasping, PyKDL IK and trajectory generation.</p></div>
@@ -517,6 +521,7 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
 <div class="lb" id="lb" role="dialog" aria-label="Enlarged figure"><img alt=""></div>
 <script>
 (function(){
+ document.querySelectorAll('.play').forEach(function(a){a.addEventListener('click',function(){var v=document.querySelector(a.getAttribute('href')+' video');if(v){var q=v.play();if(q&&q.catch)q.catch(function(){})}})});
  var nav=document.getElementById('nav');
  function onScroll(){nav.classList.toggle('solid',window.scrollY>40)}
  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
