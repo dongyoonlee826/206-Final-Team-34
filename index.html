@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dongyoonlee826.github.io/206-Final-Team-34/">
 <meta property="og:title" content="Find it. Pick it. Seat it. | Foundry Robotics × UC Berkeley">
-<meta property="og:description" content="A two-arm robot cell that finds an engine cover, picks it up or takes it from a person's hand, and seats it on a movable engine.">
+<meta property="og:description" content="A two-arm robot cell that finds an engine cover, picks it up or takes it from a person's hand, and places it on a movable engine.">
 <meta property="og:image" content="https://dongyoonlee826.github.io/206-Final-Team-34/media/img/share_preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
@@ -175,6 +175,7 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
 .figrow figcaption b{color:var(--ink)}
 @media (max-width:900px){.figrow{grid-template-columns:minmax(0,1fr)}}
 .tall video,.wide video{object-fit:contain;background:#000}
+.ho4{grid-template-columns:1fr 1fr}.ho4 .vid video{aspect-ratio:9/12;object-fit:contain;background:#000}@media(min-width:900px){.ho4{grid-template-columns:repeat(4,1fr)}}
 .cwg .vid video{aspect-ratio:9/16;object-fit:contain;background:#000}
 /* lightbox */
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:32px;cursor:zoom-out}
@@ -434,14 +435,17 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
     <div class="mono">After Showcase · human-to-robot handover</div>
     <h2 style="margin:14px 0 24px">Hand it<br>to the robot</h2>
     <p>Arm B removes the scanned environment, the engine and both arms from the overview point cloud, clusters what is left with DBSCAN and turns its camera to the hand. SAM3 and a new plate tracker fit the D-shape about 10 times a second. Arm B keeps following the cover, waits until the hand is still (within 10 mm), then moves in, closes the gripper and carries the cover to the engine. Arm A takes the seat picture.</p>
-    <p><b>Result, Dec 22:</b> two complete runs on the robot, from the hand to the engine. Other attempts did not take the cover, for example when it was held far from the camera or tilted steeply. Placement error was not measured in these two runs, and the first landed slightly off. The videos here show the earlier following tests and the simulated sequence.</p>
+    <p><b>Result, Dec 22:</b> two complete runs on the robot, from the hand to the engine. Other attempts did not take the cover, for example when it was held far from the camera or tilted steeply. Placement error was not measured, and in the run shown here the cover ends slightly tilted on the seat.</p>
    </div>
-   <div class="grid g2">
-    <figure class="vid tall"><video controls muted playsinline preload="none" poster="media/video/handover_hand_follow.jpg"><source src="media/video/handover_hand_follow.mp4" type="video/mp4"></video><span class="vtag">ARM B FOLLOWS THE COVER IN A HAND · 2×</span></figure>
-    <figure class="vid tall"><video controls muted playsinline preload="none" poster="media/video/handover_approach.jpg"><source src="media/video/handover_approach.mp4" type="video/mp4"></video><span class="vtag">APPROACH TO A PERSON · 2×</span></figure>
+   <div class="grid">
+    <figure class="vid wide"><video controls muted playsinline preload="none" poster="media/video/handover_dec22.jpg"><source src="media/video/handover_dec22.mp4" type="video/mp4"></video><span class="vtag">DEC 22 · HAND TO ENGINE, REAL ROBOT · 4×</span></figure>
+    <figure style="margin:0"><img class="zoom" src="media/img/handover_both_arms.webp" alt="Two robot arms over the table, the left gripper holding the cover, the engine in front" loading="lazy" style="width:100%;display:block"></figure>
    </div>
   </div>
-  <div class="grid g2" style="margin-top:32px">
+  <div class="mono" style="margin:48px 0 16px">Earlier tests and simulation</div>
+  <div class="grid ho4">
+   <figure class="vid tall"><video controls muted playsinline preload="none" poster="media/video/handover_hand_follow.jpg"><source src="media/video/handover_hand_follow.mp4" type="video/mp4"></video><span class="vtag">ARM B FOLLOWS THE COVER IN A HAND · 2×</span></figure>
+   <figure class="vid tall"><video controls muted playsinline preload="none" poster="media/video/handover_approach.jpg"><source src="media/video/handover_approach.mp4" type="video/mp4"></video><span class="vtag">APPROACH TO A PERSON · 2×</span></figure>
    <figure class="vid wide"><video controls muted playsinline preload="none" poster="media/video/handover_sim_still.jpg"><source src="media/video/handover_sim_dual_arm.mp4" type="video/mp4"></video><span class="vtag">SIMULATION · DUAL-ARM HANDOVER</span></figure>
    <figure class="vid wide"><video controls muted playsinline preload="none" poster="media/video/hand_tracking_dec10.jpg"><source src="media/video/hand_tracking_dec10.mp4" type="video/mp4"></video><span class="vtag">DEC 10 · FIRST HAND TRACKING · 3×</span></figure>
   </div>
