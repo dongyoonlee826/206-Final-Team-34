@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find it. Pick it. Seat it. | Team 34 · Foundry Robotics × UC Berkeley</title>
-<meta name="description" content="EECS C106A / ME 206A Fall 2026 final project: a two-arm cell at Foundry Robotics that locates a loose ignition cover and a movable engine, picks the cover up and seats it.">
+<meta name="description" content="EECS C106A / ME 206A Fall 2026 final project: a two-arm cell at Foundry Robotics that locates a loose ignition cover and a movable engine, picks the cover up from the table or takes it from a person's hand, and seats it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dongyoonlee826.github.io/206-Final-Team-34/">
+<meta property="og:title" content="Find it. Pick it. Seat it. | Foundry Robotics × UC Berkeley">
+<meta property="og:description" content="A two-arm robot cell that finds an engine cover, picks it up or takes it from a person's hand, and seats it on a movable engine.">
+<meta property="og:image" content="https://dongyoonlee826.github.io/206-Final-Team-34/media/img/share_preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -363,7 +371,7 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
 <!-- 04 RESULTS -->
 <section class="s" id="results">
  <div class="wrap">
-  <div class="head"><div><div class="mono kicker">04 / Results</div><h2>What the cell did</h2></div><p class="lead">The cell located the loose cover, picked it up, placed it on the engine and measured the result. We met the 3 mm target at Showcase; later trials show what it takes to repeat it.</p></div>
+  <div class="head"><div><div class="mono kicker">04 / Results</div><h2>What the cell did</h2></div><p class="lead">The cell located the loose cover, picked it up, placed it on the engine and measured the result. We met the 3 mm target at Showcase; later trials show what it takes to repeat it. On Dec 22 the cell also took the cover from a person's hand and placed it on the engine.</p></div>
   <figure class="vid wide" id="reel"><video controls playsinline preload="metadata" poster="media/video/highlight_reel.jpg"><source src="media/video/highlight_reel.mp4" type="video/mp4"></video><span class="vtag">HIGHLIGHT REEL · 67 s</span></figure>
   <figcaption style="margin-bottom:56px">Edited from team phone recordings, sped up 1.5–4×.</figcaption>
 
@@ -425,8 +433,8 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
    <div>
     <div class="mono">After Showcase · human-to-robot handover</div>
     <h2 style="margin:14px 0 24px">Hand it<br>to the robot</h2>
-    <p>Arm B removes the scanned environment, the engine and both arms from the overview point cloud, clusters what is left with DBSCAN and turns its camera to the hand. SAM3 and a new plate tracker fit the D-shape about 10 times a second; arm B follows at 18 cm and waits for 2 s of stillness before moving in. Arm A takes the seat picture in parallel.</p>
-    <p><b>Status:</b> detection, lock-on and following work on the robot. The final grab has not triggered yet; the dual-arm sequence is shown in simulation.</p>
+    <p>Arm B removes the scanned environment, the engine and both arms from the overview point cloud, clusters what is left with DBSCAN and turns its camera to the hand. SAM3 and a new plate tracker fit the D-shape about 10 times a second. Arm B keeps following the cover, waits until the hand is still (within 10 mm), then moves in, closes the gripper and carries the cover to the engine. Arm A takes the seat picture.</p>
+    <p><b>Result, Dec 22:</b> two complete runs on the robot, from the hand to the engine. Other attempts did not take the cover, for example when it was held far from the camera or tilted steeply. Placement error was not measured in these two runs, and the first landed slightly off. The videos here show the earlier following tests and the simulated sequence.</p>
    </div>
    <div class="grid g2">
     <figure class="vid tall"><video controls muted playsinline preload="none" poster="media/video/handover_hand_follow.jpg"><source src="media/video/handover_hand_follow.mp4" type="video/mp4"></video><span class="vtag">ARM B FOLLOWS THE COVER IN A HAND · 2×</span></figure>
@@ -445,16 +453,16 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
  <div class="wrap">
   <div class="head"><div><div class="mono kicker">05 / Conclusion</div><h2>What limits<br>placement accuracy?</h2></div><p class="lead">Reliable pickup was only the first step. The hardest part was keeping the reference frames aligned after the fingers closed.</p></div>
   <div class="grid g2">
-   <div class="card"><div class="n">AGAINST THE CRITERIA</div><h3>Met and not yet</h3><p class="muted">One-command HOME-to-HOME cycle, fixture-free localisation and calibration under 2 mm were met. Placement met 3 mm at Showcase but later trials exceeded it, even with a sub-millimetre seat fit.</p></div>
+   <div class="card"><div class="n">AGAINST THE CRITERIA</div><h3>Met and not yet</h3><p class="muted">One-command HOME-to-HOME cycle, fixture-free localisation and calibration under 2 mm were met. Placement met 3 mm at Showcase but later trials exceeded it, even with a sub-millimetre seat fit. The handover from a hand, added after Showcase, completed twice but is not yet repeatable.</p></div>
    <div class="card"><div class="n">DIFFICULTIES</div><h3>Small errors, big effect</h3><p class="muted">A 1% board-size error, a 1.1° mount error and a few millimetres of slip in the fingers each moved the result more than the target allows. Camera daemons locking and CPU load on the 50 ms streaming loop also cost time.</p></div>
   </div>
   <div class="split" style="margin-top:72px">
    <div><h3 style="font-size:30px;font-weight:800">What's NEXT?</h3></div>
    <div>
-    <p class="muted"><b style="color:var(--ink)">Mon Dec 21 and Tue Dec 22 at Foundry.</b> Foundry has invited us back to finish two things.</p>
+    <p class="muted"><b style="color:var(--ink)">Back at Foundry on Dec 21–22,</b> we completed the handover from a hand to the engine. Two things would come next.</p>
     <p class="muted"><b style="color:var(--org)">Placement:</b> repeat the corrected run at the original engine position and a third position, alternating grip, and compare mean and spread by location; target under 2 mm anywhere on the table.</p>
-    <p class="muted"><b style="color:var(--org)">Handover:</b> retry the grab with a one-end pinch at 30–40° tilt, let arm A watch the last 6 cm of arm B's approach, and measure the grip from 25 cm with arm A's camera.</p>
-    <p class="muted">Further out: arm-to-arm collision checking, robot-to-robot handover, bimanual mating, and other parts matched the same way.</p>
+    <p class="muted"><b style="color:var(--org)">Handover:</b> make the grab repeatable when the cover is held farther away or at a steep tilt, then measure the placement error over several runs.</p>
+    <p class="muted">Further out: robot-to-robot handover, bimanual mating, and other parts matched the same way.</p>
    </div>
   </div>
  </div>
@@ -465,7 +473,7 @@ footer{padding:40px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;color
  <div class="wrap">
   <div class="split" style="margin-bottom:56px;align-items:center"><div><div class="mono kicker">06 / Team</div><h2>The project team</h2><p class="lead" style="margin-top:24px;color:var(--mute)">Four UC Berkeley students working at Foundry Robotics in Emeryville with academic and industry supervision.</p></div><figure><img class="zoom" src="media/img/team_photo.webp" alt="Team 34: Paul Lee, Chaewon Baek, Louis Labesse and Léo Pouilly" loading="lazy"></figure></div>
   <div class="grid g4">
-   <div class="member"><h3>Paul Lee</h3><div class="role">Placement · calibration · handover</div><p>MEng in Mechanical Engineering. Calibrated the overview and arm B cameras, built engine detection and seat matching against a saved template, linked the place planner to camera feedback and combined the cycle into one command. Fixed the grasp height, false E-stop, TF fallback and seat check, and built handover tracking and grip measurement.</p></div>
+   <div class="member"><h3>Paul Lee</h3><div class="role">Placement · calibration · handover</div><p>MEng in Mechanical Engineering. Calibrated the overview and arm B cameras, built engine detection and seat matching against a saved template, linked the place planner to camera feedback and combined the cycle into one command. Fixed the grasp height, false E-stop, TF fallback and seat check, and proposed and built the human-to-robot handover, from tracking the hand to the grab and grip measurement.</p></div>
    <div class="member"><h3>Chaewon Baek</h3><div class="role">Integration · perception · grasping</div><p>MechE PhD student. Connected both RO1 arms and all three cameras to ROS 2 on the Jetson Thor, set up URDF mounts, TF frames, CUDA and PyTorch, developed hand–eye and inter-arm calibration, combined SAM3 with depth, and built boundary-based grasping, PyKDL IK and trajectory generation.</p></div>
    <div class="member"><h3>Louis Labesse</h3><div class="role">Calibration · reporting</div><p>MEng in Mechanical Engineering, product design. Collected calibration views, rechecked arm A with a ChArUco board and compared reprojection errors, and built the team's task tracker, engineering logbook and report.</p></div>
    <div class="member"><h3>Léo Pouilly</h3><div class="role">Planning · validation</div><p>MEng in Mechanical Engineering. Recorded RGB-D frames and measured the covers, built the RRT-Connect planner, corrected over-conservative collision geometry, cached mesh distances and simulated a detour around an obstacle with the cover in the gripper.</p></div>
